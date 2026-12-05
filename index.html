@@ -1,0 +1,14 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5fb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>U11G2 - ROTATION -</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"><script>
+/* Écran de secours : jamais d'écran blanc, même si un fichier manque ou si le JavaScript plante. */
+function wmmFatal(m){try{var d=document.getElementById('app')||document.body;d.innerHTML='<div style="padding:24px;font:16px system-ui;color:#14162b"><h2>⚠️ Wellington Match Manager n\'a pas pu démarrer</h2><p>'+String(m).replace(/[<&>]/g,'')+'</p><p>Vos données sont conservées sur ce téléphone. Essayez de recharger la page. Si cela ne suffit pas, ouvrez <b>Wellington.html</b> (version autonome).</p><p><button onclick="location.reload()" style="font-size:18px;padding:14px 20px">Recharger</button> <button onclick="if(confirm(\'Effacer TOUTES les données locales ?\')){try{Object.keys(localStorage).filter(function(k){return /^wmm[23]\./.test(k)}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}location.reload()}" style="font-size:16px;padding:14px 20px">Réinitialiser</button></p></div>'}catch(e){}}
+window.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName&&(t.tagName==='SCRIPT'||t.tagName==='LINK')){if(t.tagName==='SCRIPT')wmmFatal('Fichier introuvable : '+(t.getAttribute('src')||'?')+'. Tous les fichiers doivent être dans le même dossier.');}else wmmFatal(e.message||'Erreur JavaScript')},true);
+window.addEventListener('unhandledrejection',function(e){console.error(e.reason)});
+window.addEventListener('load',function(){setTimeout(function(){if(!window.__wmm_ok)wmmFatal('L\'application ne s\'est pas initialisée.')},1500)});
+</script></head>
+<body><main id="app"><p style="padding:24px;font:16px system-ui">Chargement…</p></main><div id="sheet"></div>
+<noscript><p style="padding:24px">JavaScript est nécessaire pour utiliser cette application.</p></noscript>
+<script src="engine.js"></script><script src="app.js"></script></body></html>
