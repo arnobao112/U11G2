@@ -1,0 +1,33 @@
+PASS Indoor : 10 joueuses intégrées, toutes sélectionnées
+PASS Prénoms distincts et composition modifiable
+PASS Ajout ponctuel avant match sélectionné, non conservé
+PASS Prévision immédiate projetée avec validation désactivée
+PASS Avant préalerte : aucun changement enregistré
+PASS Préalerte 30 s sonore déclenchée et visuelle, validation bloquée
+PASS Échéance : validation activée sans événement automatique
+PASS Une validation enregistre une seule substitution
+PASS Report : prévision recalculée et journal inchangé
+PASS Ajout pendant match : identifiant distinct et permanent local
+PASS Disponibilité calculée depuis arrivée réelle
+PASS Ajout : prévision cohérente, gardienne exclue
+PASS Blessure : prévision recalculée sans joueuse indisponible
+PASS Retour : disponibilité et prévision recalculées
+PASS Récupération conserve la joueuse ponctuelle du match
+PASS Fin : bilan immédiat sans sauvegarde du match
+PASS Accueil : bilan effacé, ponctuelle supprimée, permanente conservée
+PASS Aucun bouton import/export/historique
+PASS Outdoor : 12 joueuses de base présélectionnées
+PASS Pause 1 : durée prévue 1 min, chrono distinct
+PASS Pause 1 : changements validables
+PASS Pause 1 : temps individuels figés et reprise manuelle
+PASS Pause 2 : durée prévue 3 min, chrono distinct
+PASS Pause 2 : changements validables
+PASS Pause 2 : temps individuels figés et reprise manuelle
+PASS Pause 3 : durée prévue 1 min, chrono distinct
+PASS Pause 3 : changements validables
+PASS Pause 3 : temps individuels figés et reprise manuelle
+PASS 4e période : fin automatique à 40 min, sauvegarde supprimée
+PASS Aucune erreur navigateur nouveaux scénarios
+PASS PWA : service worker v3 actif, cache étranger conservé
+PASS PWA : rechargement hors ligne
+32 réussis, 0 échecs
