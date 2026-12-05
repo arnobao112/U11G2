@@ -1,0 +1,2 @@
+V3.2 : validation anticipée collective et individuelle, recalcul immédiat.
+25 tests moteur réussis ; syntaxe JS vérifiée. Tests navigateur bloqués par politique de navigation (file et localhost).

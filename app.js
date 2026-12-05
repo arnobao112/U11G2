@@ -1,4 +1,4 @@
-/* Wellington Match Manager v3 — interface. La logique est dans engine.js. Données : localStorage uniquement (clés wmm3.* et configuration Outdoor wmm2.formats), aucun envoi réseau. */
+/* Wellington U11G2 – Match Manager v3 — interface. La logique est dans engine.js. Données : localStorage uniquement (clés wmm3.* et configuration Outdoor wmm2.formats), aucun envoi réseau. */
 'use strict';
 const $ = s => document.querySelector(s), HTTP = /^https?:$/.test(location.protocol);
 let toastMsg = '';
@@ -16,7 +16,7 @@ if (M && M.phase === 'break' && !Number.isFinite(M.breakStart)) { M.breakStart =
 function removeLocal(k) { try { localStorage.removeItem(k); } catch(e) { toast('Stockage local inaccessible'); } }
 for (const k of ['wmm2.hist','wmm3.hist','wmm2.cur']) removeLocal(k);
 const eligible = () => players.filter(p => !p.formats || p.formats.includes(V.fmt));
-let V = { screen: 'home', fmt: 'outdoor', sel: [], gk: null, start: [], rot: 5, sheet: null, prop: null, rec: null, ago: 0, recovering: false, update: false };
+let V = { screen: 'home', fmt: 'outdoor', sel: [], gk: null, bench: [], rot: 5, sheet: null, prop: null, rec: null, ago: 0, recovering: false, update: false };
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function shortNames(list) {                      // prénom + initiale(s) du nom SEULEMENT si nécessaire ; "Lea Ho." ≠ "Léa Ha."
   const o = {}; for (const p of list) { const same = list.filter(q => norm(q.first) === norm(p.first));
@@ -39,19 +39,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && M 
 // ---- vues ----
 function home() {
   const f = k => { const c = formats[k]; return `<button class="card fmt" data-a=fmt data-v=${k}><b>${k === 'outdoor' ? 'OUTDOOR' : 'INDOOR'}</b><span>${c.slots} joueuses (gardienne incluse) · ${c.periods} × ${c.periodMin} min · pause ${(c.breaks || [c.breakMin]).join(" / ")} min · rotation visée ${c.rotMin} min</span></button>`; };
-  return `<h1>Wellington Match Manager</h1><div class=mu>U11 G2 · temps de jeu équitable</div>
+  return `<h1>Wellington U11G2 – Match Manager</h1><div class=mu>Temps de jeu équitable</div>
   ${V.update ? `<div class=alert>Mise à jour disponible. <button class="btn ok" data-a=doupdate>Mettre à jour</button></div>` : ''}
   ${M ? `<div class=card><b>Match en cours</b> · ${esc(M.cfg.label)} · ${fmt(E.el(M, Date.now()))}<button class="btn pri w" data-a=resume>▶ Reprendre le match</button></div>` : ''}
   ${f('outdoor')}${f('indoor')}<div class=row><button class=btn data-a=settings>Paramètres</button></div>`;
 }
 function setup() {
-  const c = formats[V.fmt], pres = players.filter(p => V.sel.includes(p.id)), sn = shortNames(players), fld = pres.filter(p => p.id !== V.gk), need = c.slots - 1, bn = Math.max(0, fld.length - need), ok = V.gk && V.start.length === Math.min(need, fld.length) && pres.length >= 2;
-  const card = (p, cls, a) => `<button class="pc ${cls}" data-a="${a}"><span class=nm>${esc(sn[p.id])}</span><i>${esc(fullName(p))}</i></button>`;
+  const c = formats[V.fmt], pres = players.filter(p => V.sel.includes(p.id)), sn = shortNames(players), fld = pres.filter(p => p.id !== V.gk), need = c.slots - 1, bn = Math.max(0, fld.length - need), ok = V.gk && V.bench.length === bn && pres.length >= 2;
+  const card = (p, cls, a, detail = fullName(p)) => `<button class="pc ${cls}" data-a="${a}"><span class=nm>${esc(sn[p.id])}</span><i>${esc(detail)}</i></button>`;
   return `<div class=hd><button class=ic data-a=home>‹</button><span class=pill>${esc(c.label)}</span></div><h1>Préparer le match</h1>
   <h2>1 · Joueuses présentes</h2><div class=g2>${eligible().map(p => card(p, V.sel.includes(p.id) ? 'on' : '', 'tog:' + p.id)).join('')}</div>
   <div class=card>${pres.length} présentes · ${Math.min(c.slots, pres.length)} sur le terrain · ${bn} remplaçante(s)${pres.length < 6 ? '<br><b style="color:#d92d3f">Règlement : minimum 6 joueuses</b>' : ''}</div>
   <button class="btn w" data-a=add>+ Ajouter une joueuse</button><h2>2 · Gardienne fixe</h2><div class=g2>${pres.map(p => card(p, V.gk === p.id ? 'gk' : '', 'gk:' + p.id)).join('')}</div>
-  <h2>3 · Composition de départ <span class=mu>(${V.start.length}/${need})</span></h2><div class=mu>Touchez pour passer une joueuse de champ du terrain au banc.</div><div class=g2 style="margin-top:6px">${fld.map(p => card(p, V.start.includes(p.id) ? 'on' : 'bn', 'st:' + p.id)).join('')}</div>
+  <h2>3 · Banc de départ <span class=mu>(${V.bench.length}/${bn})</span></h2><div class=mu>${!V.gk ? 'Choisissez d’abord la gardienne.' : bn ? `Sélectionnez les ${bn} joueuses qui commencent sur le banc. Les autres commencent sur le terrain.` : 'Toutes les joueuses commencent sur le terrain.'}</div><div class=g2 style="margin-top:6px">${V.gk ? fld.map(p => card(p, V.bench.includes(p.id) ? 'on' : '', 'st:' + p.id, V.bench.includes(p.id) ? '✓ Banc' : 'Terrain')).join('') : ''}</div>
   <h2>4 · Rotation</h2><div class=card><div class=sw><b>Visée : toutes les ${V.rot} min</b><button class=step data-a=rot data-v=-1>−</button><button class=step data-a=rot data-v=1>+</button></div><div class=mu>Le moteur ajuste la durée des blocs (±) pour approcher l'égalité sans rotations trop courtes.</div></div>
   <button class="btn pri w" data-a=begin ${ok ? '' : 'disabled'}>Lancer le match</button>${ok ? '' : '<div class=mu>Choisissez la gardienne et complétez la composition.</div>'}`;
 }
@@ -135,7 +135,7 @@ function upd() {
 const closeAll = () => { V.sheet = null; V.ago = 0; };
 function afterEdit() { E.replan(M, Date.now()); V.prop = null; V.previewKey = null; save(); closeAll(); }
 function finish() { const r = E.summary(M, Date.now()), rec = Object.assign(r, { date: Date.now(), fmt: M.cfg.label, cfg: M.cfg }); M = null; removeLocal('wmm3.cur'); store(); unwake(); V.rec = rec; V.screen = 'result'; V.prop = null; V.sheet = null; V.recovering = false; }
-function autoStart() { const pr = players.filter(p => V.sel.includes(p.id)); V.start = E.autoStart ? E.autoStart(pr, V.gk, formats[V.fmt].slots) : pr.filter(p => p.id !== V.gk).slice(0, formats[V.fmt].slots - 1).map(p => p.id); }
+function autoStart() { const fld = V.sel.filter(id => id !== V.gk); const n = Math.max(0, fld.length - (formats[V.fmt].slots - 1)); V.bench = V.gk ? V.bench.filter(id => fld.includes(id)).slice(0,n) : []; }
 function doEvent(k, x, y) { const now = Date.now(), t = V.ago ? Math.max(0, E.el(M, now) - V.ago * 6e4) : undefined; let ok = false;
   if (k === 'sub') ok = E.sub(M, now, x, y, t); if (k === 'enter') ok = E.enter(M, now, x, t); if (k === 'out') ok = E.setOut(M, now, x, t); if (k === 'back') ok = E.back(M, now, x, t); if (k === 'gk') ok = E.setGk(M, now, x, t); if (k === 'gkinj') ok = E.replaceInjuredGk(M, now, x, t);
   if (!ok) { toast('Changement impossible ou incohérent : rien n\'a été enregistré.'); setTimeout(() => { const e = $('#toast'); e && e.remove(); }, 3000); return; } afterEdit(); }
@@ -146,10 +146,10 @@ document.addEventListener('click', ev => {
     home: () => { M = null; removeLocal('wmm3.cur'); V.rec = null; V.prop = null; players = players.filter(p=>!p.temporary); unwake(); V.screen = 'home'; }, settings: () => { V.screen = 'settings'; }, close: closeAll,
     fmt: () => { if (M) { V.sheet = { t: 'overwrite' }; V.pendFmt = v; return; } newMatch(v); }, discard: () => { M = null; removeLocal('wmm3.cur'); V.sheet = null; newMatch(V.pendFmt); },
     tog: () => { V.sel = V.sel.includes(id) ? V.sel.filter(x => x !== id) : [...V.sel, id]; if (!V.sel.includes(V.gk)) V.gk = null; autoStart(); },
-    gk: () => { V.gk = id; autoStart(); }, st: () => { V.start = V.start.includes(id) ? V.start.filter(x => x !== id) : V.start.length < c.slots - 1 ? [...V.start, id] : V.start; },
+    gk: () => { V.gk = id; autoStart(); }, st: () => { if (!V.gk || id === V.gk || !V.sel.includes(id)) return; const n = Math.max(0, V.sel.length - c.slots); if (V.bench.includes(id)) V.bench = V.bench.filter(x => x !== id); else if (V.bench.length < n) V.bench.push(id); },
     rot: () => { V.rot = Math.max(1, Math.min(30, V.rot + +v)); },
-    begin: () => { initAudio(); const pr = players.filter(p => V.sel.includes(p.id)), cfg = Object.assign({}, c, { rotMin: V.rot }), sn = shortNames(players);
-      M = E.create(cfg, pr.map(p => ({ id: p.id, name: fullName(p) })), V.gk, V.start, now); M.names = {}; players.forEach(p => { if (V.sel.includes(p.id) || true) M.names[p.id] = { s: sn[p.id], f: fullName(p), in: V.sel.includes(p.id) }; });
+    begin: () => { if (!V.gk || !V.sel.includes(V.gk) || V.sel.length < 2 || V.bench.length !== Math.max(0,V.sel.length-c.slots)) return; initAudio(); const pr = players.filter(p => V.sel.includes(p.id)), cfg = Object.assign({}, c, { rotMin: V.rot }), sn = shortNames(players);
+      M = E.create(cfg, pr.map(p => ({ id: p.id, name: fullName(p) })), V.gk, pr.filter(p => p.id !== V.gk && !V.bench.includes(p.id)).map(p => p.id), now); M.names = {}; players.forEach(p => { if (V.sel.includes(p.id) || true) M.names[p.id] = { s: sn[p.id], f: fullName(p), in: V.sel.includes(p.id) }; });
       Object.keys(M.names).forEach(k => { if (!V.sel.includes(k)) delete M.names[k]; }); M.allNames = sn; save(); V.screen = 'match'; V.prop = null; V.previewKey = null; E.replan(M,now); wake(); },
     resume: () => { initAudio(); V.sheet = null; V.screen = 'match'; V.fmt = M.cfg.label.toLowerCase(); V.prop = null; V.previewKey = null; if (M.running && now - (M.seen || now) > 15000) { V.recovering = true; V.sheet = { t: 'gap' }; } wake(); },
     gapkeep: () => { V.recovering = false; closeAll(); }, gappause: () => { E.pause(M, M.seen); V.recovering = false; closeAll(); save(); },
@@ -163,8 +163,8 @@ document.addEventListener('click', ev => {
     undo: () => { E.undo(M); afterEdit(); }, mrot: () => { M.cfg.rotMin = Math.max(1, M.cfg.rotMin + +v); E.replan(M, now); save(); },
     testSound: () => { initAudio(); beep(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} toast(AC ? '🔊 Son lancé (si rien : volume / mode silencieux).' : 'Audio non disponible sur ce navigateur — les alertes visuelles restent actives.'); setTimeout(() => { const t = $('#toast'); t && t.remove(); }, 3000); },
     endask: () => { V.sheet = { t: 'end' }; }, endok: () => finishNow(),
-    r1: () => { if (!E.due(M,now) || V.recovering) return; const i = +id, p = V.prop[i]; if (!p || !E.apply(M, now, p)) toast('Ce changement n\'est plus valable : ignoré.'); V.prop.splice(i, 1); finalizeProp(); },    // revalidé à l'instant du clic
-    rall: () => { if (!E.due(M,now) || V.recovering) return; let bad = 0; V.prop.forEach(p => { if (!E.apply(M, now, p)) bad++; }); V.prop = []; if (bad) toast(bad + ' changement(s) périmé(s) ignoré(s).'); finalizeProp(); },
+    r1: () => { if (!M || M.phase === 'done' || V.recovering || !V.prop?.length) return; const i = +id, p = V.prop[i]; if (!p || !E.apply(M, now, p)) toast('Ce changement n\'est plus valable : ignoré.'); finalizeProp(now); },    // revalidé à l'instant du clic
+    rall: () => { if (!M || M.phase === 'done' || V.recovering || !V.prop?.length) return; let bad = 0; V.prop.forEach(p => { if (!E.apply(M, now, p)) bad++; }); V.prop = []; if (bad) toast(bad + ' changement(s) périmé(s) ignoré(s).'); finalizeProp(now); },
     rpost: () => { M.nextDue = E.el(M, now) + 6e4; V.prop = null; save(); },
     rmod: () => { M.nextDue = E.el(M, now) + 6e4; V.prop = null; V.sheet = { t: 'manual', out: null }; save(); },
     ren: () => { const p = players.find(x => x.id === id), n = prompt('Prénom ; Nom', p.first + ';' + p.last); if (n) { const [f, ...l] = n.split(';'); p.first = f.trim(); p.last = l.join(';').trim(); store(); } },
@@ -176,8 +176,8 @@ document.addEventListener('click', ev => {
   };
   const keep = (A[a] || (() => {}))(); if (keep !== 1) render();
 });
-function newMatch(k) { V.fmt = k; V.rot = formats[k].rotMin; V.sel = eligible().map(p => p.id); V.gk = null; V.start = []; V.screen = 'setup'; V.sheet = null; autoStart(); }
-function finalizeProp() { V.previewKey = M.seq + ':' + M.events.length + ':' + M.nextDue + ':' + M.period; if (!V.prop || !V.prop.length) { V.prop = null; E.replan(M, Date.now()); V.previewKey = null; } save(); }
+function newMatch(k) { V.fmt = k; V.rot = formats[k].rotMin; V.sel = eligible().map(p => p.id); V.gk = null; V.bench = []; V.screen = 'setup'; V.sheet = null; autoStart(); }
+function finalizeProp(now) { E.replan(M, now); V.prop = null; V.previewKey = null; save(); }
 function finishNow() { finish(); render(); }
 
 function addPlayer() {
@@ -201,7 +201,7 @@ function syncPreview(now) {
 function rotationHtml() {
   if (!M || V.recovering || !E.hasBench(M,Date.now())) return '';
   const due = E.due(M,Date.now()), warn = M.running && M.nextDue - E.el(M,Date.now()) <= 30000;
-  return `<div class=rot style="animation:${due || warn ? '' : 'none'}"><b>${due ? '🔔 ROTATION CONSEILLÉE' : warn ? '🔔 PRÉPAREZ LE CHANGEMENT' : 'PROCHAINE ROTATION'}</b><span class="mu sm">${due ? ' · validez les changements effectués' : ' · prévision à l’échéance'}</span><div class=g2 style="margin-top:6px">${(V.prop || []).map((r,i)=>`<button class="btn ok" data-a="r1:${i}" ${due ? '' : 'disabled'} style="min-height:44px;padding:6px;font-size:14px">${r.out ? esc(dn(r.out)) : '∅'} → ${esc(dn(r.inn))}${due ? ' ✓' : ''}</button>`).join('')}</div>${V.prop?.length ? '' : '<div class=mu>Aucun échange utile à cette échéance.</div>'}<div class=row style="margin-top:6px"><button class="btn ok" data-a=rall ${due && V.prop?.length ? '' : 'disabled'} style="min-height:44px">Tout valider</button><button class="btn wa" data-a=rpost style="min-height:44px">Reporter</button><button class=btn data-a=rmod style="min-height:44px">Modifier</button></div></div>`;
+  return `<div class=rot style="animation:${due || warn ? '' : 'none'}"><b>${due ? '🔔 ROTATION CONSEILLÉE' : warn ? '🔔 PRÉPAREZ LE CHANGEMENT' : 'PROCHAINE ROTATION'}</b><span class="mu sm">${due ? ' · validez les changements effectués' : ' · changements possibles dès maintenant'}</span><div class=g2 style="margin-top:6px">${(V.prop || []).map((r,i)=>`<button class="btn ok" data-a="r1:${i}" style="min-height:44px;padding:6px;font-size:14px">${r.out ? esc(dn(r.out)) : '∅'} → ${esc(dn(r.inn))} ✓</button>`).join('')}</div>${V.prop?.length ? '' : '<div class=mu>Aucun échange utile à cette échéance.</div>'}<div class=row style="margin-top:6px"><button class="btn ok" data-a=rall ${V.prop?.length ? '' : 'disabled'} style="min-height:44px">Effectuer les changements</button><button class="btn wa" data-a=rpost style="min-height:44px">Reporter</button><button class=btn data-a=rmod style="min-height:44px">Modifier</button></div></div>`;
 }
 function refreshRotation(now) {
   syncPreview(now);
