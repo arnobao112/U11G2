@@ -1,10 +1,10 @@
 /* Cache propre à ce dépôt, y compris si plusieurs PWA partagent un domaine. */
 const PREFIX='wmm-scope-'+encodeURIComponent(self.registration.scope)+'-';
-const CACHE=PREFIX+'v3.3-20261206-1';
+const CACHE=PREFIX+'v3.3.1-20261206-1';
 const ASSETS=['./','./index.html','./style.css','./engine.js','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./Wellington.html'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'}))))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('message',e=>{if(e.data?.type==='SKIP')self.skipWaiting();});
+self.addEventListener('message',e=>{if(e.data?.type==='SKIP')e.waitUntil(self.skipWaiting());});
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;
  e.respondWith(caches.open(CACHE).then(async c=>{

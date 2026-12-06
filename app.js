@@ -41,7 +41,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && M 
 // ---- vues ----
 function home() {
   const f = k => { const c = formats[k]; return `<button class="card fmt" data-a=fmt data-v=${k}><b>${k === 'outdoor' ? 'OUTDOOR' : 'INDOOR'}</b><span>${c.slots} joueuses (gardienne incluse) · ${c.periods} × ${c.periodMin} min · pause ${(c.breaks || [c.breakMin]).join(" / ")} min · rotation intelligente</span></button>`; };
-  return `<h1>Wellington U11G2</h1><div class=mu>Match Manager · V3.3</div>
+  return `<h1>Wellington U11G2</h1><div class=mu>Match Manager · V3.3.1</div>
   ${V.update ? `<div class=alert>Mise à jour disponible. <button class="btn ok" data-a=doupdate>Mettre à jour</button></div>` : ''}
   ${M ? `<div class=card><b>Match en cours</b> · ${esc(M.cfg.label)} · ${fmt(E.el(M, Date.now()))}<button class="btn pri w" data-a=resume>▶ Reprendre le match</button></div>` : ''}
   ${f('outdoor')}${f('indoor')}<div class=row><button class=btn data-a=settings>Paramètres</button></div>`;
@@ -153,6 +153,7 @@ document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-a]'); if (!el) return; const [a, ...r] = el.dataset.a.split(':'), v = el.dataset.v, id = r[0], now = Date.now(), c = formats[V.fmt];
   try { LS.get('wmm3.alerts',true)&&navigator.vibrate && navigator.vibrate(8); } catch (e) {}
   if(M&&V.screen==='match'&&M.running){const state=E.tick(M,now);if(state==='end'){finish();render();return;}if(state==='periodEnd'){save();V.prop=null;V.previewKey=null;render();return;}}
+  if (pwaActivating && !M && V.screen==='home' && a==='fmt') { toast('Mise à jour en cours…'); return; }
   const A = {
     home: () => { if(V.screen!=='settings'&&V.screen!=='home'&&M){save();}  V.rec = null; V.prop = null; if(!M)players = players.filter(p=>!p.temporary); unwake(); V.screen = 'home'; }, settings: () => { V.screen = 'settings'; }, close: closeAll,
     fmt: () => { if (M) { V.sheet = { t: 'overwrite' }; V.pendFmt = v; return; } newMatch(v); }, discard: () => { M = null; removeLocal('wmm3.cur'); V.sheet = null; newMatch(V.pendFmt); },
@@ -184,9 +185,9 @@ document.addEventListener('click', ev => {
     add: () => { V.sheet = { t:'add' }; }, addsave: addPlayer,
     fmtset: () => { V.fmt = v; }, fp: () => { const [k, d] = v.split(':'); formats[V.fmt][k] = Math.max(k === 'breakMin' ? 0 : 1, formats[V.fmt][k] + +d); store(); },
     resetFmt: () => { if (confirm('Rétablir les valeurs par défaut ?')) { formats[V.fmt] = Object.assign({}, E.FORMATS[V.fmt]); store(); } },
-    doupdate: () => { if (M) { toast('Mise à jour disponible après la fin du match.'); return 1; } navigator.serviceWorker.getRegistration().then(r => r && r.waiting && r.waiting.postMessage({ type: 'SKIP' })); return 1; }
+    doupdate: () => { if (M) { toast('Mise à jour disponible après la fin du match.'); return 1; } pwaApply(); return 1; }
   };
-  const keep = (A[a] || (() => {}))(); if (keep !== 1) render();
+  const keep = (A[a] || (() => {}))(); if (keep !== 1) render(); if(V.screen==='home') pwaInspect();
 });
 function newMatch(k) { V.fmt = k; V.rot = formats[k].rotMin; V.strategyKey=null; V.sel = eligible().map(p => p.id); V.gk = null; V.bench = []; V.editPresent=true;V.editGk=true;V.breakAlert=null;V.alertKey=null;V.screen = 'setup'; V.sheet = null; V.newTiming=null; autoStart(); }
 function finalizeProp(now) { E.replan(M, now); V.prop = null; V.previewKey = null; save(); }
@@ -234,7 +235,48 @@ setInterval(() => {
   upd(); if (now - lastSave > 3000) { lastSave = now; save(); }
 }, 250);
 window.addEventListener('pagehide', () => { if (M) { if (!V.recovering) M.seen = Date.now(); save(); } });
-if (HTTP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg => { const chk = () => { if (reg.waiting && navigator.serviceWorker.controller) { V.update = true; if (V.screen === 'home') render(); } };
-  chk(); reg.addEventListener('updatefound', () => reg.installing && reg.installing.addEventListener('statechange', chk)); }).catch(() => {});
-if (HTTP && 'serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!M) location.reload(); });   // jamais de rechargement pendant un match qui tourne
+// ---- Mise à jour PWA : activation uniquement à l'accueil, hors match ----
+let pwaRegistration=null, pwaReloadPending=false, pwaActivating=false, pwaLastCheck=0;
+function pwaSafe() {
+  return !M && V.screen==='home' && !document.hidden && !LS.get('wmm3.cur',null) && !LS.get('wmm2.cur',null);
+}
+function pwaApply() {
+  if (!pwaSafe()) return;
+  if (pwaReloadPending) { pwaActivating=true; location.reload(); return; }
+  if (!pwaRegistration?.waiting || pwaActivating) return;
+  pwaActivating=true;
+  pwaRegistration.waiting.postMessage({type:'SKIP'});
+  // Si le navigateur refuse ou retarde l'activation, autoriser une nouvelle tentative.
+  setTimeout(()=>{if(!pwaReloadPending)pwaActivating=false;},10000);
+}
+function pwaInspect() {
+  V.update=!!pwaRegistration?.waiting || pwaReloadPending;
+  pwaApply();
+}
+function pwaCheck(force=false) {
+  pwaInspect();
+  if (!pwaRegistration || document.hidden || !navigator.onLine) return;
+  if (!force && Date.now()-pwaLastCheck<30000) return;
+  pwaLastCheck=Date.now();
+  pwaRegistration.update().then(pwaInspect).catch(()=>{});
+}
+if (HTTP && 'serviceWorker' in navigator) {
+  let hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if (!hadController) { hadController=true; return; }
+    pwaReloadPending=true; V.update=true; pwaActivating=false; pwaApply();
+  });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    pwaRegistration=reg;
+    function watch(worker) { if(worker) worker.addEventListener('statechange',pwaInspect); }
+    watch(reg.installing); reg.addEventListener('updatefound',()=>watch(reg.installing));
+    pwaCheck(true);
+  }).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pwaCheck(true);});
+  window.addEventListener('pageshow',()=>pwaCheck(true));
+  window.addEventListener('online',()=>pwaCheck(true));
+  window.addEventListener('storage',e=>{if(e.key==='wmm3.cur'||e.key==='wmm2.cur')pwaInspect();});
+  setInterval(()=>pwaCheck(),60000);
+}
+
 render();
