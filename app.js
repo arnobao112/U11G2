@@ -41,7 +41,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && M 
 // ---- vues ----
 function home() {
   const f = k => { const c = formats[k]; return `<button class="card fmt" data-a=fmt data-v=${k}><b>${k === 'outdoor' ? 'OUTDOOR' : 'INDOOR'}</b><span>${c.slots} joueuses (gardienne incluse) · ${c.periods} × ${c.periodMin} min · pause ${(c.breaks || [c.breakMin]).join(" / ")} min · rotation intelligente</span></button>`; };
-  return `<h1>Wellington U11G2</h1><div class=mu>Match Manager · V3.3.1</div>
+  return `<h1>Wellington U11G2</h1><div class=mu>Match Manager · V3.3.2</div>
   ${V.update ? `<div class=alert>Mise à jour disponible. <button class="btn ok" data-a=doupdate>Mettre à jour</button></div>` : ''}
   ${M ? `<div class=card><b>Match en cours</b> · ${esc(M.cfg.label)} · ${fmt(E.el(M, Date.now()))}<button class="btn pri w" data-a=resume>▶ Reprendre le match</button></div>` : ''}
   ${f('outdoor')}${f('indoor')}<div class=row><button class=btn data-a=settings>Paramètres</button></div>`;
@@ -62,7 +62,7 @@ function setup() {
   ${V.editPresent?`<div class=g2>${eligible().map(p => card(p, V.sel.includes(p.id) ? 'on' : '', 'tog:' + p.id)).join('')}</div><button class="btn w" data-a=add>+ Ajouter une joueuse</button>`:''}
   <h2>2 · Gardienne fixe</h2>${V.gk&&!V.editGk?`<div class=summaryline><b>🧤 ${esc(sn[V.gk])}</b><button class="btn compact" data-a=editGk>Changer</button></div>`:`<div class=g2>${pres.map(p => card(p, V.gk === p.id ? 'gk' : '', 'gk:' + p.id)).join('')}</div>`}
   <h2>3 · Banc de départ <span class=mu>(${V.bench.length}/${bn})</span></h2><div class=mu>${!V.gk ? 'Choisissez d’abord la gardienne.' : bn ? `Sélectionnez les ${bn} joueuses qui commencent sur le banc. Les autres commencent sur le terrain.` : 'Toutes les joueuses commencent sur le terrain.'}</div><div class=g2 style="margin-top:6px">${V.gk && bn ? fld.map(p => card(p, V.bench.includes(p.id) ? 'on' : '', 'st:' + p.id, V.bench.includes(p.id) ? '✓ Banc' : 'Terrain')).join('') : ''}</div>
-  ${ok&&bn?`<h2>4 · Rotation recommandée</h2><div class="card timing"><div class=sw><button class=step data-a=rot data-v=-0.5 aria-label="Diminuer">−</button><strong>${fmt(Math.round(V.rot*60000))}</strong><button class=step data-a=rot data-v=0.5 aria-label="Augmenter">+</button></div><p>Temps de jeu idéal : ${fmt(c.periods*c.periodMin*60000*Math.min(1,need/Math.max(1,fld.length)))} par joueuse de champ.</p><div class=mu>Les changements proches d’une pause sont regroupés.${strategy.spread>120000?' Ce rythme peut créer davantage d’écart de temps de jeu.':''}</div></div>`:''}
+  ${ok&&bn?`<h2>4 · Rotation recommandée</h2><div class="card timing"><div class=sw><button class=step data-a=rot data-v=-0.5 aria-label="Diminuer">−</button><strong>${fmt(Math.round(V.rot*60000))}</strong><button class=step data-a=rot data-v=0.5 aria-label="Augmenter">+</button></div><p>Temps de jeu idéal : ${fmt(c.periods*c.periodMin*60000*Math.min(1,need/Math.max(1,fld.length)))} par joueuse de champ.</p><div class=mu>${V.fmt==='indoor'?'Intervalle entre deux groupes, adapté au banc. ':''}Les changements proches d’une pause sont regroupés.${strategy.spread>120000?' Ce rythme peut créer davantage d’écart de temps de jeu.':''}</div></div>`:''}
   <button class="btn pri w" data-a=begin ${ok ? '' : 'disabled'}>Démarrer le match</button>${ok ? '' : '<div class=mu>Choisissez la gardienne et complétez la composition.</div>'}`;
 }
 function match() {

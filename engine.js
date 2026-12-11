@@ -95,18 +95,32 @@
     ps.forEach((p, i) => { out[p.id] = share * fin[i] - p.cplay; }); return out;
   }
   // Règle de choix UNIQUE, utilisée par le moteur réel ET par la simulation de planification.
-  function choose(ps, S, Rem) {
+  function choose(ps, S, Rem, group = null) {
     const nd = needs(ps, S, Rem), fl = ps.filter(p => p.pos === 'field').sort((a, b) => nd[a.id] - nd[b.id] || a.chg - b.chg),
       bn = ps.filter(p => p.pos === 'bench').sort((a, b) => nd[b.id] - nd[a.id] || a.chg - b.chg), res = [];
     for (let h = S - fl.length; h > 0 && bn.length; h--) res.push({ out: null, inn: bn.shift().id });          // places libres d'abord
-    while (fl.length && bn.length && nd[bn[0].id] - nd[fl[0].id] > E.GAP) res.push({ out: fl.shift().id, inn: bn.shift().id });
+    let swaps = 0;
+    while (fl.length && bn.length && (group !== null ? swaps < group : nd[bn[0].id] - nd[fl[0].id] > E.GAP)) { res.push({ out: fl.shift().id, inn: bn.shift().id }); swaps++; }
     return res;
   }
   const toPs = R => pool(R).map(p => ({ id: p.id, pos: p.pos, cplay: E.champ(p), cavail: E.cavail(p), chg: p.chg }));
   E.hasBench = (s, now) => pool(E.rep(s, now)).some(p => p.pos === 'bench');
-  E.propose = (s, now) => { const R = E.rep(s, now), rem = E.total(s) - R.t; if (rem < 3e4) return []; return choose(toPs(R), s.cfg.slots - 1, rem); };
+  // Indoor : groupes décalés, dimensionnés sur le banc réellement disponible.
+  // L'index des créneaux (hors pauses) alterne 2/3 pour cinq remplaçantes.
+  // Aux pauses, les échanges utiles peuvent renouveler tout le terrain.
+  const boundaries = s => { let base=0; return Array.from({length:s.cfg.periods-1},(_,i)=>{base=s.ends[i]??(base+pms(s));return base;}); };
+  function groupAt(s, ps, t, interval) {
+    if (s.cfg.label !== 'Indoor' || boundaries(s).includes(t)) return null;
+    const b=ps.filter(p=>p.pos==='bench').length;
+    if(b<=3)return b;
+    if(b===4)return 2;
+    if(b===5){const live=E.schedule(s,interval).filter(x=>!boundaries(s).includes(x));const i=Math.max(0,live.filter(x=>x<=t).length-1);return i%2===0?2:3;}
+    return 3;
+  }
+  E.groupAt=groupAt;
+  E.propose = (s, now) => { const R = E.rep(s, now), rem = E.total(s) - R.t, ps=toPs(R); if (!R.gk || rem < 3e4) return []; return choose(ps, s.cfg.slots - 1, rem, groupAt(s,ps,s.nextDue,s.cfg.rotMin*60000)); };
   // Prévision sans mutation, calculée au temps projeté de rotation.
-  E.preview = (s, now) => { const actual=E.rep(s,now);if(!actual.gk)return [];if(actual.fieldCount<s.cfg.slots&&E.hasBench(s,now))return choose(toPs(actual),s.cfg.slots-1,E.total(s)-actual.t).filter(p=>!p.out); const t = Math.min(E.total(s), Math.max(E.el(s, now), s.nextDue)), R = replay(s, t), rem = E.total(s) - t; return rem < 3e4 ? [] : choose(toPs(R), s.cfg.slots - 1, rem); };
+  E.preview = (s, now) => { const actual=E.rep(s,now);if(!actual.gk)return [];if(actual.fieldCount<s.cfg.slots&&E.hasBench(s,now))return choose(toPs(actual),s.cfg.slots-1,E.total(s)-actual.t).filter(p=>!p.out); const t = Math.min(E.total(s), Math.max(E.el(s, now), s.nextDue)), R = replay(s, t), rem = E.total(s) - t, ps=toPs(R); return rem < 3e4 ? [] : choose(ps, s.cfg.slots - 1, rem, groupAt(s,ps,s.nextDue,s.cfg.rotMin*60000)); };
   E.due = (s, now) => s.phase !== 'done' && E.el(s, now) >= s.nextDue && E.total(s) - E.el(s, now) >= 3e4 && E.hasBench(s, now);
 
   E.schedule = (s, interval = s.cfg.rotMin * 60000) => {
@@ -126,7 +140,7 @@
     for(const t of [...points,T]) {
       for(const p of ps){p.cavail+=t-last;if(p.pos==='field')p.cplay+=t-last;
         if(p.pos==='field'){maxField=Math.max(maxField,t-p.chg);p.effort+=t-last;maxEffort=Math.max(maxEffort,p.effort);}else maxBench=Math.max(maxBench,t-p.chg);}
-      if(t<T){const boundary=bounds.indexOf(t);const pairs=choose(ps,S,T-t);if(pairs.length){swaps+=pairs.length;if(boundary>=0)pauses++;else live++;}
+      if(t<T){const boundary=bounds.indexOf(t);const pairs=choose(ps,S,T-t,groupAt(s,ps,t,interval));if(pairs.length){swaps+=pairs.length;if(boundary>=0)pauses++;else live++;}
         for(const r of pairs){if(r.out){const o=ps.find(p=>p.id===r.out);o.pos='bench';o.chg=t;o.effort=0;}const n=ps.find(p=>p.id===r.inn);n.pos='field';n.chg=t;n.effort=0;}if(boundary>=0){const rest=((s.cfg.breaks||[])[boundary]??s.cfg.breakMin)*60000;for(const p of ps)p.effort=Math.max(0,p.effort-rest);}}
       last=t;
     }
@@ -134,8 +148,8 @@
     return {interval, times,spread,swaps,live,pauses,maxField,maxBench,maxEffort};
   };
   E.recommend = (s,now) => {
-    const candidates=[120,150,180,200,210,240,270,300,330,360].map(x=>E.simulate(s,x*1000,now));
-    const score=r=>Math.max(0,r.spread-60000)*10 + r.live*11000+r.pauses*2000+r.swaps*500+Math.max(0,r.maxBench-360000)*.15+Math.max(0,r.maxField-600000)*.08+Math.max(0,r.maxEffort-600000)*.001;
+    const candidates=(s.cfg.label==='Indoor'?[100,120,130,150,160,170,180,200,210,240,270,290,300,320,330,360]:[120,150,180,200,210,240,270,300,330,360]).map(x=>E.simulate(s,x*1000,now));
+    const score=r=>(s.cfg.label==='Indoor'?Math.max(0,r.spread-120000)*20+Math.max(0,r.spread-60000)*2:Math.max(0,r.spread-60000)*10) + r.live*11000+r.pauses*2000+r.swaps*500+Math.max(0,r.maxBench-360000)*.15+Math.max(0,r.maxField-600000)*.08+Math.max(0,r.maxEffort-600000)*.001;
     return candidates.sort((a,b)=>score(a)-score(b)||a.interval-b.interval)[0];
   };
   E.replan = (s,now) => {

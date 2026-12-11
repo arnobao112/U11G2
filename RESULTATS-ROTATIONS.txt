@@ -1,0 +1,17 @@
+indoor 5 interval 100 s; spread 0 s; live 0 ; pauses 0 ; substitutions 0
+indoor 6 interval 100 s; spread 0 s; live 0 ; pauses 0 ; substitutions 0
+indoor 7 interval 200 s; spread 0 s; live 8 ; pauses 2 ; substitutions 10
+indoor 8 interval 170 s; spread 10 s; live 12 ; pauses 2 ; substitutions 26
+indoor 9 interval 300 s; spread 0 s; live 4 ; pauses 3 ; substitutions 19
+indoor 10 interval 120 s; spread 120 s; live 16 ; pauses 3 ; substitutions 39
+indoor 11 interval 150 s; spread 0 s; live 12 ; pauses 0 ; substitutions 30
+indoor 12 interval 130 s; spread 110 s; live 16 ; pauses 3 ; substitutions 57
+outdoor 5 interval 120 s; spread 0 s; live 0 ; pauses 0 ; substitutions 0
+outdoor 6 interval 120 s; spread 0 s; live 0 ; pauses 0 ; substitutions 0
+outdoor 7 interval 120 s; spread 0 s; live 0 ; pauses 0 ; substitutions 0
+outdoor 8 interval 120 s; spread 0 s; live 0 ; pauses 0 ; substitutions 0
+outdoor 9 interval 360 s; spread 60 s; live 6 ; pauses 1 ; substitutions 7
+outdoor 10 interval 330 s; spread 30 s; live 8 ; pauses 1 ; substitutions 16
+outdoor 11 interval 300 s; spread 0 s; live 8 ; pauses 1 ; substitutions 21
+outdoor 12 interval 270 s; spread 30 s; live 10 ; pauses 1 ; substitutions 35
+2118 assertions réussies

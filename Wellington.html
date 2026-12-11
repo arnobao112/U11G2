@@ -1,0 +1,497 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f4f8"><meta name="apple-mobile-web-app-title" content="Wellington U11G2"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Wellington U11G2 – Match Manager</title>
+<style>:root{--bg:#f4f5fb;--c:#fff;--tx:#0b0d1f;--mu:#4a4f73;--bd:#c9cdea;--v:#6d3df0;--ok:#0f9d58;--wa:#d97706;--no:#d92d3f;--g:linear-gradient(135deg,#3b7bff,#7c4dff 55%,#ff5fa8);--sh:0 6px 22px rgba(50,50,110,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0}body{background:radial-gradient(800px 420px at 0 -8%,#dfe8ff,transparent),radial-gradient(600px 360px at 100% 0,#fddcee,transparent),var(--bg);color:var(--tx);font:16px/1.3 -apple-system,"SF Pro Display",system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh}
+#app{max-width:560px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 12px 60px}
+h1{font-size:28px;margin:6px 0 2px;letter-spacing:-.5px}h2{font-size:16px;margin:10px 0 6px}.mu{color:var(--mu);font-size:14px}.sm{font-size:13px}
+.card{background:var(--c);border-radius:24px;box-shadow:var(--sh);padding:16px;margin:10px 0}.card.fmt{color:#fff;background:var(--g);border:0;width:100%;text-align:left}.fmt b{font-size:24px;display:block}.fmt span{font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.4}
+.btn{border:2px solid var(--bd);border-radius:20px;padding:12px 14px;font-weight:700;background:var(--c);box-shadow:var(--sh);min-height:52px}.btn.pri{background:var(--g);color:#fff;border-color:transparent}.btn.ok{background:var(--ok);color:#fff;border-color:transparent}.btn.wa{background:var(--wa);color:#fff;border-color:transparent}.btn.no{background:var(--no);color:#fff;border-color:transparent}.btn.w{width:100%;margin:4px 0}
+.row{display:flex;gap:8px}.row>*{flex:1}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pc{background:var(--c);border:2px solid var(--bd);border-radius:16px;padding:7px 4px;box-shadow:var(--sh);text-align:center;min-height:62px;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.g2 .pc{text-align:left;padding:12px;min-height:56px}.pc.on{border-color:var(--v);background:#efe9ff}.pc.gk{border-color:var(--wa);background:#fff4e0}.pc.out{opacity:.5}.pc.bn{background:#f1f3fb}.pc.bad{border-color:var(--no);background:#ffe9ec}
+.pc .nm{font-weight:700;font-size:13px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pc b{font-variant-numeric:tabular-nums;font-size:18px;line-height:1.1}.pc i{font-style:normal;font-variant-numeric:tabular-nums;font-size:11px;color:var(--mu)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.pill{background:var(--c);border:2px solid var(--bd);border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
+.top{display:flex;gap:10px;align-items:center;margin:4px 0}.ringw{position:relative;width:128px;flex:none}.ringw svg{width:100%;transform:rotate(-90deg)}.trk{fill:none;stroke:#e1e4f5;stroke-width:11}.prg{fill:none;stroke:url(#g);stroke-width:11;stroke-linecap:round;stroke-dasharray:440;transition:stroke-dashoffset .25s linear}
+.ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ctr b{font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.info{flex:1;font-size:14px;color:var(--mu)}.info b{color:var(--tx);font-variant-numeric:tabular-nums}.info .big{font-size:24px;display:block}
+.rot{border:3px solid var(--v);border-radius:20px;background:#f4efff;padding:8px;margin:6px 0;animation:pl 1.4s infinite}@keyframes pl{50%{box-shadow:0 0 0 6px rgba(124,77,255,.25)}}
+.alert{background:#ffe9ec;border:2px solid var(--no);border-radius:16px;padding:10px;margin:8px 0;font-weight:700}
+.sw{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e7e9f6}.sw b{flex:1}.step{width:44px;height:44px;border-radius:14px;border:2px solid var(--bd);background:#eef1fb;font-size:22px}
+#sheet{position:fixed;inset:0;pointer-events:none;z-index:5}.bd{pointer-events:auto;position:absolute;inset:0;background:rgba(10,12,35,.45)}.sh{pointer-events:auto;position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:#fff;border-radius:28px 28px 0 0;padding:18px 14px max(18px,env(safe-area-inset-bottom));max-width:560px;margin:auto;box-shadow:0 -10px 40px rgba(30,30,90,.3)}
+.ic{border:2px solid var(--bd);background:var(--c);width:42px;height:42px;border-radius:50%;font-size:20px}.bar{height:12px;border-radius:9px;background:#e4e7f6;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}
+.toast{position:fixed;left:12px;right:12px;bottom:14px;max-width:536px;margin:auto;background:var(--no);color:#fff;border-radius:16px;padding:12px;font-weight:700;z-index:9}
+textarea{width:100%;min-height:140px;font:inherit;border:2px solid var(--bd);border-radius:14px;padding:10px}
+
+:root{--bg:#f4f4f8;--tx:#171729;--mu:#55566e;--bd:#e2e2eb;--v:#6045cc;--g:linear-gradient(135deg,#4835a8,#7662df);--sh:0 4px 18px rgba(34,28,75,.08)}body{background:var(--bg);min-height:100dvh}#app{max-width:480px;padding: max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}h1{font-size:30px;letter-spacing:-1.2px}h2{margin-top:20px;font-size:15px}.card{border-radius:26px}.card.fmt{padding:24px;margin:12px 0}.btn,.pc,.step,.ic{box-shadow:none;border-width:1px;min-height:44px}.ic{width:44px}.g2,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2 .pc{min-height:44px;padding:8px 12px}.pc .nm{font-size:15px}.pc i:empty{display:none}.pc.on{background:#eae5ff;border-color:#6b52da}.pc.on .nm:after{content:' ✓';color:#6045cc}.row{flex-wrap:wrap}.row>*{min-width:0}.rot .row .btn:first-child{flex-basis:100%}.rot{border:1px solid #c9bdf7;padding:15px;background:#eeeaff;border-radius:24px}.ringw{width:clamp(128px,43vw,180px)}.ctr b{font-size:clamp(30px,9vw,42px);font-weight:750}.trk,.prg{stroke-width:8}.timing strong{font-size:42px;font-variant-numeric:tabular-nums;letter-spacing:-2px;flex:1;text-align:center}.timing p{font-size:15px}.timing .sw{border:0}.sh{max-height:88dvh;background:var(--c)}button:active{transform:scale(.98)}button:focus-visible{outline:3px solid #7461da;outline-offset:2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.g4{grid-template-columns:repeat(3,minmax(0,1fr))}.g4 .pc{min-height:58px}.g4 .pc .nm{font-size:14px}.g4 .pc i{font-size:11px}.rot .btn.ok[data-a^="r1:"]{color:#17643e;background:#e4f5ea;border:1px solid #b7dfc7}.rot .btn.ok[data-a=rall]{background:#17864e}.rot .btn.wa{background:#fff;color:#704300;border-color:#e4d4bd}.rot .btn[data-a=rmod]{background:transparent}.rot .row .btn{font-size:14px}.pc.gk{border-color:#e6c37c;background:#fff7e6}.top{padding:10px 0}.card.fmt[data-v=outdoor]{background:#272744}.card.fmt[data-v=indoor]{background:var(--g)}.info .big{font-size:clamp(19px,6.3vw,26px)}
+
+.summaryline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;margin:3px 0 8px;font-size:14px}.summaryline span{min-width:0}.btn.compact{font-size:13px;padding:8px 11px;min-height:44px;border-radius:14px}.pairout,.pairin{display:block;line-height:1.15}.pairout{color:#45485e;font-weight:600}.pairarrow{display:block;color:#777b8f;font-size:12px;line-height:1}.pairin{font-weight:750}.rot .btn.ok[data-a^="r1:"]{min-height:58px!important}.rot .g2{gap:7px}.pc.out .nm{white-space:normal}.pc.out i{white-space:normal}.top .ringw svg{display:block}
+</style><script>
+/* Écran de secours : jamais d'écran blanc, même si un fichier manque ou si le JavaScript plante. */
+function wmmFatal(m){try{var d=document.getElementById('app')||document.body;d.innerHTML='<div style="padding:24px;font:16px system-ui;color:#14162b"><h2>⚠️ Wellington U11G2 – Match Manager n\'a pas pu démarrer</h2><p>'+String(m).replace(/[<&>]/g,'')+'</p><p>Vos données sont conservées sur ce téléphone. Essayez de recharger la page. Si cela ne suffit pas, ouvrez <b>Wellington.html</b> (version autonome).</p><p><button onclick="location.reload()" style="font-size:18px;padding:14px 20px">Recharger</button> <button onclick="if(confirm(\'Effacer TOUTES les données locales ?\')){try{Object.keys(localStorage).filter(function(k){return /^wmm[23]\./.test(k)}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}location.reload()}" style="font-size:16px;padding:14px 20px">Réinitialiser</button></p></div>'}catch(e){}}
+window.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName&&(t.tagName==='SCRIPT'||t.tagName==='LINK')){if(t.tagName==='SCRIPT')wmmFatal('Fichier introuvable : '+(t.getAttribute('src')||'?')+'. Tous les fichiers doivent être dans le même dossier.');}else wmmFatal(e.message||'Erreur JavaScript')},true);
+window.addEventListener('unhandledrejection',function(e){console.error(e.reason)});
+window.addEventListener('load',function(){setTimeout(function(){if(!window.__wmm_ok)wmmFatal('L\'application ne s\'est pas initialisée.')},1500)});
+</script></head>
+<body><main id="app"><p style="padding:24px;font:16px system-ui">Chargement…</p></main><div id="sheet"></div>
+<noscript><p style="padding:24px">JavaScript est nécessaire pour utiliser cette application.</p></noscript>
+<script>/* Wellington Match Manager v3 — moteur pur (aucun accès DOM). Journal d'événements + horodatages.
+   Tous les temps sont du "temps de match" en ms : l'horloge ne tourne que si s.running, donc pauses et mi-temps ne comptent jamais.
+   L'état des joueuses est TOUJOURS recalculé par rejeu du journal (replay) : correction rétroactive, annulation et récupération sont exactes. */
+(function (g) {
+  'use strict';
+  const E = {};
+  // Pauses collectives : une minute de repos réduit d'une minute la charge
+  // physique modélisée, sans modifier les compteurs de jeu ni de banc.
+  // Sources : voir README. Outdoor U11 : RS LFH 2025-2026 (2×25', 6 à 12 joueuses, 8×8) ; Indoor U11 : règles de jeu Indoor U8-U12 Hockey Belgium (max 6 dont gardienne, 4×10').
+  // Aucune source 2026-2027 n'a été trouvée : tous ces réglages restent modifiables.
+  E.FORMATS = {
+    outdoor: { label: 'Outdoor', slots: 8, periods: 2, periodMin: 25, breakMin: 10, rotMin: 5 },
+    indoor:  { label: 'Indoor',  slots: 6, periods: 4, periodMin: 10, breakMin: 1, breaks: [1, 3, 1], rotMin: 5 }
+  };
+  E.GAP = 20000; E.MINF = 0.6; E.MAXF = 1.45;           // écart minimal pour échanger ; bornes de longueur de bloc / intervalle visé
+  const pms = s => s.cfg.periodMin * 6e4;
+  const pst = s => s.period ? s.ends[s.period - 1] : 0;
+  const pEnd = s => pst(s) + pms(s);
+  E.total = s => pst(s) + (s.cfg.periods - s.period) * pms(s);                    // durée totale prévue (périodes terminées = durée réelle)
+  E.el = (s, now) => Math.min(s.running ? s.clock + Math.max(0, now - s.runStart) : s.clock, pEnd(s));
+
+  E.create = (cfg, roster, gk, field, now) => ({
+    v: 3, cfg: { ...cfg }, roster: roster.map(p => ({ id: p.id, name: p.name })), gk0: gk, field0: field.slice(),
+    events: [], seq: 0, clock: 0, running: false, runStart: 0, seen: now || 0, period: 0, ends: [], phase: 'ready', nextDue: cfg.rotMin * 6e4
+  });
+
+  // ---------- rejeu du journal ----------
+  function replay(s, tEnd) {
+    const P = {}, order = [], bad = []; let gk = s.gk0, cur = 0;
+    const add = (id, name, pos, t) => { P[id] = { id, name, pos, play: 0, gk: 0, bench: 0, avail: 0, chg: t, subs: 0 }; order.push(id); };
+    s.roster.forEach(r => add(r.id, r.name, (s.field0.includes(r.id) || r.id === s.gk0) ? 'field' : 'bench', 0));
+    const fc = () => order.filter(i => P[i].pos === 'field').length;
+    const adv = t => { const d = t - cur; if (d > 0) { for (const id of order) { const p = P[id]; if (p.pos === 'out' || p.pos === 'gone') continue; p.avail += d;
+      if (p.pos === 'field') { p.play += d; if (id === gk) p.gk += d; } else p.bench += d; } cur = t; } };
+    const ap = e => { const a = P[e.out], b = P[e.inn || e.id];
+      switch (e.type) {
+        case 'sub': if (a && b && a.pos === 'field' && b.pos === 'bench' && e.out !== gk && e.inn !== gk) { a.pos = 'bench'; b.pos = 'field'; a.chg = b.chg = e.t; a.subs++; b.subs++; return true; } return false;
+        case 'enter': { const p = P[e.id]; if (p && p.pos === 'bench' && e.id !== gk && fc() < s.cfg.slots) { p.pos = 'field'; p.chg = e.t; p.subs++; return true; } return false; }
+        case 'out': case 'gone': { const p = P[e.id]; if (p && p.pos !== 'gone' && (p.pos !== 'out' || e.type==='gone')) { p.pos = e.type; p.chg = e.t; if (e.id === gk) gk = null; return true; } return false; }
+        case 'back': { const p = P[e.id]; if (p && p.pos === 'out') { p.pos = 'bench'; p.chg = e.t; return true; } return false; }
+        case 'late': if (!P[e.id]) { add(e.id, e.name, 'bench', e.t); return true; } return false;
+        case 'gk': { const n = P[e.id]; if (!n || ['out','gone'].includes(n.pos) || e.id === gk || (!gk && n.pos==='bench' && fc()>=s.cfg.slots)) return false; const o = gk && P[gk];
+          if (o && !['out','gone'].includes(o.pos)) { o.pos = n.pos === 'field' ? 'field' : 'bench'; o.chg = e.t; } n.pos = 'field'; n.chg = e.t; gk = e.id; return true; }
+      } return false; };
+    for (const e of s.events.slice().sort((x, y) => x.t - y.t || x.n - y.n)) { if (e.t > tEnd) break; adv(e.t); if (!ap(e)) bad.push(e.n); }
+    adv(tEnd);
+    return { P, order, gk, bad, t: tEnd, fieldCount: fc() };
+  }
+  E.rep = (s, now) => replay(s, E.el(s, now));
+  const pool = R => R.order.map(i => R.P[i]).filter(p => p.id !== R.gk && !['out','gone'].includes(p.pos));
+  E.pool = pool;
+  E.champ = p => p.play - p.gk;                          // temps de jeu comme joueuse de champ (base de l'équité)
+  E.cavail = p => p.avail - p.gk;                        // disponibilité comme joueuse de champ
+  E.gkProblem = (s, now) => { const R = E.rep(s, now); if (!R.gk) return 'Aucune gardienne désignée'; if (R.P[R.gk].pos !== 'field') return 'La gardienne n\'est pas sur le terrain'; return null; };
+
+  // ---------- horloge ----------
+  function finishPeriod(s, t, now) { s.breakStart = now; s.breakDuration = ((s.cfg.breaks || [])[s.period] ?? s.cfg.breakMin) * 6e4; s.clock = t; s.running = false; s.ends[s.period] = t; s.period++; s.phase = s.period >= s.cfg.periods ? 'done' : 'break'; if(s.phase==='break'&&s.nextDue>t)E.replan(s,now); return s.phase === 'done' ? 'end' : 'periodEnd'; }
+  E.breakLeft = (s, now) => s.phase === 'break' ? Math.max(0, (s.breakDuration || 0) - Math.max(0, now - s.breakStart)) : 0;
+  E.start = (s, now) => { if (s.running || s.phase === 'done') return; const first = s.phase === 'ready'; s.running = true; s.runStart = now; s.seen = now; s.phase = 'play'; if (first) E.replan(s, now); };
+  E.pause = (s, now) => { if (!s.running) return; s.clock = E.el(s, now); s.running = false; s.phase = 'paused'; s.seen = now; };
+  E.tick = (s, now) => {
+    if (s.running && now < s.seen) s.runStart -= (s.seen - now);   // l'heure du téléphone a reculé : on ne perd/ne crée aucun temps
+    s.seen = now;
+    if (!s.running || s.clock + Math.max(0, now - s.runStart) < pEnd(s)) return null;
+    return finishPeriod(s, pEnd(s), now - Math.max(0, s.clock + now - s.runStart - pEnd(s)));
+  };
+  E.endPeriodNow = (s, now) => { if (!['play','paused'].includes(s.phase) || s.period >= s.cfg.periods) return null; const t = E.el(s, now); s.running = false; return finishPeriod(s, t, now); };  // coup de sifflet réel
+  E.setClock = (s, now, ms) => { const t = Math.max(pst(s), Math.min(pEnd(s), ms)); const old=s.events.map(e=>e.t);s.events.forEach(e=>{if(e.t>t)e.t=t;});if(replay(s,t).bad.length){s.events.forEach((e,i)=>e.t=old[i]);return null;}s.clock=t;s.runStart=now;E.replan(s,now);return t;};
+
+  // ---------- événements (validés par rejeu ; refusés s'ils créent une incohérence) ----------
+  function add(s, now, e, t) {
+    const tt = Math.max(0, Math.min(E.el(s, now), t == null ? E.el(s, now) : t)), before = replay(s, E.total(s)).bad.length;
+    e.t = tt; e.n = ++s.seq; s.events.push(e);
+    if (replay(s, E.total(s)).bad.length > before) { s.events.pop(); s.seq--; return false; }
+    return true;
+  }
+  E.sub = (s, now, out, inn, t) => add(s, now, { type: 'sub', out, inn }, t);
+  E.enter = (s, now, id, t) => add(s, now, { type: 'enter', id }, t);
+  E.setOut = (s, now, id, t) => add(s, now, { type: 'out', id }, t);
+  E.setGone = (s, now, id, t) => add(s, now, { type: 'gone', id }, t);
+  E.back = (s, now, id, t) => add(s, now, { type: 'back', id }, t);
+  E.addLate = (s, now, p, t) => add(s, now, { type: 'late', id: p.id, name: p.name }, t);
+  E.setGk = (s, now, id, t) => add(s, now, { type: 'gk', id }, t);
+  E.replaceInjuredGk = (s, now, id, t) => { const R = E.rep(s, now); if (R.gk && !E.setOut(s, now, R.gk, t)) return false; if (!E.setGk(s, now, id, t)) { if (R.gk) E.undo(s); return false; } if(R.gk){const group=s.seq;s.events.slice(-2).forEach(e=>e.group=group);} return true; };
+  E.undo = s => { if (!s.events.length) return null; let k = 0; s.events.forEach((e, i) => { if (e.n > s.events[k].n) k = i; }); const e=s.events[k];if(e.group!=null)s.events=s.events.filter(x=>x.group!==e.group);else s.events.splice(k,1);return e; };
+  E.apply = (s, now, r) => r.out ? E.sub(s, now, r.out, r.inn) : E.enter(s, now, r.inn);
+  E.applyBatch=(s,now,pairs)=>{const len=s.events.length,seq=s.seq,used=new Set();for(const p of pairs){if(used.has(p.inn)||(p.out&&used.has(p.out))||!E.apply(s,now,p)){s.events.length=len;s.seq=seq;return false;}used.add(p.inn);if(p.out)used.add(p.out);}s.events.slice(len).forEach(e=>e.group=s.seq);return pairs.length>0;};
+
+  // ---------- équité ----------
+  // Cible individuelle = part équitable des places de champ réellement occupées, proportionnelle à la disponibilité de chacune
+  // (retard, blessure) : target_i = (Σ jeu + places × restant) × dispo_i / Σ dispo. Toujours ≤ dispo_i, donc jamais > durée du match.
+  function needs(ps, S, Rem) {
+    const n = ps.length, out = {}; if (!n) return out;
+    const Se = Math.min(S, n), fin = ps.map(p => p.cavail + Rem), sumP = ps.reduce((a, p) => a + p.cplay, 0), share = (sumP + Se * Rem) / (fin.reduce((a, b) => a + b, 0) || 1);
+    ps.forEach((p, i) => { out[p.id] = share * fin[i] - p.cplay; }); return out;
+  }
+  // Règle de choix UNIQUE, utilisée par le moteur réel ET par la simulation de planification.
+  function choose(ps, S, Rem, group = null) {
+    const nd = needs(ps, S, Rem), fl = ps.filter(p => p.pos === 'field').sort((a, b) => nd[a.id] - nd[b.id] || a.chg - b.chg),
+      bn = ps.filter(p => p.pos === 'bench').sort((a, b) => nd[b.id] - nd[a.id] || a.chg - b.chg), res = [];
+    for (let h = S - fl.length; h > 0 && bn.length; h--) res.push({ out: null, inn: bn.shift().id });          // places libres d'abord
+    let swaps = 0;
+    while (fl.length && bn.length && (group !== null ? swaps < group : nd[bn[0].id] - nd[fl[0].id] > E.GAP)) { res.push({ out: fl.shift().id, inn: bn.shift().id }); swaps++; }
+    return res;
+  }
+  const toPs = R => pool(R).map(p => ({ id: p.id, pos: p.pos, cplay: E.champ(p), cavail: E.cavail(p), chg: p.chg }));
+  E.hasBench = (s, now) => pool(E.rep(s, now)).some(p => p.pos === 'bench');
+  // Indoor : groupes décalés, dimensionnés sur le banc réellement disponible.
+  // L'index des créneaux (hors pauses) alterne 2/3 pour cinq remplaçantes.
+  // Aux pauses, les échanges utiles peuvent renouveler tout le terrain.
+  const boundaries = s => { let base=0; return Array.from({length:s.cfg.periods-1},(_,i)=>{base=s.ends[i]??(base+pms(s));return base;}); };
+  function groupAt(s, ps, t, interval) {
+    if (s.cfg.label !== 'Indoor' || boundaries(s).includes(t)) return null;
+    const b=ps.filter(p=>p.pos==='bench').length;
+    if(b<=3)return b;
+    if(b===4)return 2;
+    if(b===5){const live=E.schedule(s,interval).filter(x=>!boundaries(s).includes(x));const i=Math.max(0,live.filter(x=>x<=t).length-1);return i%2===0?2:3;}
+    return 3;
+  }
+  E.groupAt=groupAt;
+  E.propose = (s, now) => { const R = E.rep(s, now), rem = E.total(s) - R.t, ps=toPs(R); if (!R.gk || rem < 3e4) return []; return choose(ps, s.cfg.slots - 1, rem, groupAt(s,ps,s.nextDue,s.cfg.rotMin*60000)); };
+  // Prévision sans mutation, calculée au temps projeté de rotation.
+  E.preview = (s, now) => { const actual=E.rep(s,now);if(!actual.gk)return [];if(actual.fieldCount<s.cfg.slots&&E.hasBench(s,now))return choose(toPs(actual),s.cfg.slots-1,E.total(s)-actual.t).filter(p=>!p.out); const t = Math.min(E.total(s), Math.max(E.el(s, now), s.nextDue)), R = replay(s, t), rem = E.total(s) - t, ps=toPs(R); return rem < 3e4 ? [] : choose(ps, s.cfg.slots - 1, rem, groupAt(s,ps,s.nextDue,s.cfg.rotMin*60000)); };
+  E.due = (s, now) => s.phase !== 'done' && E.el(s, now) >= s.nextDue && E.total(s) - E.el(s, now) >= 3e4 && E.hasBench(s, now);
+
+  E.schedule = (s, interval = s.cfg.rotMin * 60000) => {
+    interval=Math.max(60000,Math.round(interval)); const result = []; let base = 0;
+    for (let k=0;k<s.cfg.periods;k++) {
+      const end = s.ends[k] ?? (base+pms(s));
+      for(let t=base+interval;t<end-60000;t+=interval) result.push(t);
+      if(k<s.cfg.periods-1) result.push(end);
+      base=end;
+    } return result;
+  };
+  E.simulate = (s, interval, now) => {
+    const R=now==null?replay(s,0):E.rep(s,now), ps=toPs(R), S=s.cfg.slots-1, T=now==null?s.cfg.periods*pms(s):E.total(s);
+    let last=R.t, swaps=0, live=0, pauses=0, maxField=0,maxBench=0,maxEffort=0;
+    for(const p of ps)p.effort=p.pos==='field'?Math.max(0,R.t-p.chg):0;
+    const points=E.schedule(s,interval).filter(t=>t>R.t && t<T);const bounds=Array.from({length:s.cfg.periods-1},(_,i)=>s.ends[i]??((s.ends[s.ends.length-1]||0)+(i-s.ends.length+1)*pms(s))); 
+    for(const t of [...points,T]) {
+      for(const p of ps){p.cavail+=t-last;if(p.pos==='field')p.cplay+=t-last;
+        if(p.pos==='field'){maxField=Math.max(maxField,t-p.chg);p.effort+=t-last;maxEffort=Math.max(maxEffort,p.effort);}else maxBench=Math.max(maxBench,t-p.chg);}
+      if(t<T){const boundary=bounds.indexOf(t);const pairs=choose(ps,S,T-t,groupAt(s,ps,t,interval));if(pairs.length){swaps+=pairs.length;if(boundary>=0)pauses++;else live++;}
+        for(const r of pairs){if(r.out){const o=ps.find(p=>p.id===r.out);o.pos='bench';o.chg=t;o.effort=0;}const n=ps.find(p=>p.id===r.inn);n.pos='field';n.chg=t;n.effort=0;}if(boundary>=0){const rest=((s.cfg.breaks||[])[boundary]??s.cfg.breakMin)*60000;for(const p of ps)p.effort=Math.max(0,p.effort-rest);}}
+      last=t;
+    }
+    const times=ps.map(p=>p.cplay), values=now==null?times:Object.values(needs(ps,S,0)), spread=values.length?Math.max(...values)-Math.min(...values):0;
+    return {interval, times,spread,swaps,live,pauses,maxField,maxBench,maxEffort};
+  };
+  E.recommend = (s,now) => {
+    const candidates=(s.cfg.label==='Indoor'?[100,120,130,150,160,170,180,200,210,240,270,290,300,320,330,360]:[120,150,180,200,210,240,270,300,330,360]).map(x=>E.simulate(s,x*1000,now));
+    const score=r=>(s.cfg.label==='Indoor'?Math.max(0,r.spread-120000)*20+Math.max(0,r.spread-60000)*2:Math.max(0,r.spread-60000)*10) + r.live*11000+r.pauses*2000+r.swaps*500+Math.max(0,r.maxBench-360000)*.15+Math.max(0,r.maxField-600000)*.08+Math.max(0,r.maxEffort-600000)*.001;
+    return candidates.sort((a,b)=>score(a)-score(b)||a.interval-b.interval)[0];
+  };
+  E.replan = (s,now) => {
+    const t=E.el(s,now), interval=s.cfg.rotMin*60000;const R=E.rep(s,now);if(R.gk&&R.fieldCount<s.cfg.slots&&pool(R).some(p=>p.pos==='bench')){s.nextDue=t;return;}
+    const last=s.events.filter(e=>['sub','enter'].includes(e.type)).reduce((m,e)=>Math.max(m,e.t),-Infinity);
+    const min=Math.max(t,last+Math.min(60000,interval/2));
+    s.nextDue=E.schedule(s).find(x=>x>=min && x>last) ?? E.total(s);
+  };
+  E.targets = (s, now) => { const R = E.rep(s, now), ps = toPs(R), nd = needs(ps, s.cfg.slots - 1, Math.max(0, E.total(s) - R.t)), o = {}; ps.forEach(p => { o[p.id] = p.cplay + nd[p.id]; }); return o; };
+  E.summary = (s, now) => {
+    const R = E.rep(s, now), ps = R.order.map(i=>R.P[i]).filter(p=>E.cavail(p)>0).map(p=>({id:p.id,cavail:E.cavail(p),cplay:E.champ(p)})), tg = {},
+      sumP = ps.reduce((a, p) => a + p.cplay, 0), sumA = ps.reduce((a, p) => a + p.cavail, 0);
+    ps.forEach(p => { tg[p.id] = sumA ? sumP * p.cavail / sumA : 0; });
+    const rows = R.order.map(i => R.P[i]).map(p => ({ id: p.id, name: p.name, gk: p.id === R.gk, wasGk: p.gk > 0, out: ['out','gone'].includes(p.pos), play: p.play, gkMs: p.gk, champMs: p.play - p.gk, bench: p.bench, avail: p.avail, subs: p.subs,
+      target: tg[p.id] == null ? null : tg[p.id], diff: tg[p.id] == null ? null : (p.play - p.gk) - tg[p.id] }));
+    const res = rows.filter(r => r.diff != null).map(r => r.diff), full = rows.filter(r => r.diff != null && r.avail-r.gkMs >= R.t - 1000).map(r => r.champMs);
+    return { rows, duration: R.t, spread: res.length ? Math.max(...res) - Math.min(...res) : 0, rawSpread: full.length ? Math.max(...full) - Math.min(...full) : 0, ideal: s.cfg.slots - 1 };
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = E; else g.E = E;
+})(typeof window !== 'undefined' ? window : this);
+
+</script><script>/* Wellington U11G2 – Match Manager v3 — interface. La logique est dans engine.js. Données : localStorage uniquement (clés wmm3.* et configuration Outdoor wmm2.formats), aucun envoi réseau. */
+'use strict';
+const $ = s => document.querySelector(s), HTTP = /^https?:$/.test(location.protocol);
+let toastMsg = '';
+const LS = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('⚠️ Sauvegarde locale impossible : ' + (e && e.name || 'erreur') + ' (stockage plein ou bloqué)'); return false; } } };
+function toast(m) { toastMsg = m; const t = $('#toast'); if (t) t.textContent = m; else { const d = document.createElement('div'); d.id = 'toast'; d.className = 'toast'; d.textContent = m; d.onclick = () => d.remove(); document.body.appendChild(d); } }
+const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DEFAULT_PLAYERS = ['Louise','Jeanne','Léa Ha.','Capucine','Lea Ho.','Nora','Théodora','Charline','Sofia','Charlie','Violette','Charlotte'].map((first,i) => ({id:'w'+i,first,last:'',formats:i<10?['indoor','outdoor']:['outdoor']}));
+let players = LS.get('wmm3.players', DEFAULT_PLAYERS), formats = LS.get('wmm2.formats', JSON.parse(JSON.stringify(E.FORMATS))), M = LS.get('wmm3.cur', LS.get('wmm2.cur', null));
+for (const k of ['outdoor','indoor']) formats[k] = Object.assign({}, E.FORMATS[k], formats[k]);
+formats.indoor = {...E.FORMATS.indoor};
+if (M && M.cfg.label === 'Indoor' && !M.cfg.breaks) M.cfg = {...M.cfg, breaks:[1,3,1]};
+if(M) LS.set('wmm3.cur',M);
+if(M&&M.cfg&&M.v===3&&!M.names){M.names=Object.fromEntries(M.roster.map(p=>[p.id,{s:p.name,f:p.name}]));M.allNames={};}
+if (M && M.phase === 'done') { M = null; removeLocal('wmm3.cur'); }
+if (M && M.phase === 'break' && !Number.isFinite(M.breakStart)) { M.breakStart = Date.now(); M.breakDuration = ((M.cfg.breaks || [])[M.period-1] ?? M.cfg.breakMin) * 60000; }
+function removeLocal(k) { try { localStorage.removeItem(k); } catch(e) { toast('Stockage local inaccessible'); } }
+for (const k of ['wmm2.hist','wmm3.hist','wmm2.cur']) removeLocal(k);
+const eligible = () => players.filter(p => !p.formats || p.formats.includes(V.fmt));
+let V = { screen: 'home', fmt: 'outdoor', sel: [], gk: null, bench: [], rot: 5, sheet: null, prop: null, rec: null, ago: 0, recovering: false, update: false };
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function shortNames(list) {                      // prénom + initiale(s) du nom SEULEMENT si nécessaire ; "Lea Ho." ≠ "Léa Ha."
+  const o = {}; for (const p of list) { const same = list.filter(q => norm(q.first) === norm(p.first));
+    if (same.length < 2) { o[p.id] = p.first; continue; } let k = 1; while (k < 12 && same.some(q => q.id !== p.id && norm(q.last).slice(0, k) === norm(p.last).slice(0, k))) k++;
+    o[p.id] = p.first + ' ' + p.last.slice(0, k) + '.'; } return o; }
+const fullName = p => (p.first + ' ' + (p.last||'')).trim();
+const dn = id => (M && M.names && M.names[id] && M.names[id].s) || (players.find(p => p.id === id) || {}).first || '?';
+const fn = id => (M && M.names && M.names[id] && M.names[id].f) || '?';
+const fmt = ms => { ms = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(ms / 60)).padStart(2, '0') + ':' + String(ms % 60).padStart(2, '0'); };
+const sgn = ms => (ms < -500 ? '−' : '+') + fmt(Math.abs(ms));
+const save = () => { if (M) LS.set('wmm3.cur', M); }, store = () => { LS.set('wmm3.players', players.filter(p => !p.temporary)); LS.set('wmm2.formats', formats); };
+if(M) save();
+// ---- alertes ----
+let AC; function initAudio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+function beep() { try { initAudio(); if (!AC) return; [0, .3, .6].forEach(d => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 880; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(.35, AC.currentTime + d); o.start(AC.currentTime + d); o.stop(AC.currentTime + d + .2); }); } catch (e) {} }
+const alertUser = () => { if(!LS.get('wmm3.alerts',true))return; beep(); try { navigator.vibrate && navigator.vibrate([300, 100, 300, 100, 300]); } catch (e) {} };
+let wl = null; async function wake() { try { if ('wakeLock' in navigator && M && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (e) {} }
+function unwake() { try { wl && wl.release(); } catch (e) {} wl = null; }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && M && V.screen === 'match') wake(); });
+// ---- vues ----
+function home() {
+  const f = k => { const c = formats[k]; return `<button class="card fmt" data-a=fmt data-v=${k}><b>${k === 'outdoor' ? 'OUTDOOR' : 'INDOOR'}</b><span>${c.slots} joueuses (gardienne incluse) · ${c.periods} × ${c.periodMin} min · pause ${(c.breaks || [c.breakMin]).join(" / ")} min · rotation intelligente</span></button>`; };
+  return `<h1>Wellington U11G2</h1><div class=mu>Match Manager · V3.3.2</div>
+  ${V.update ? `<div class=alert>Mise à jour disponible. <button class="btn ok" data-a=doupdate>Mettre à jour</button></div>` : ''}
+  ${M ? `<div class=card><b>Match en cours</b> · ${esc(M.cfg.label)} · ${fmt(E.el(M, Date.now()))}<button class="btn pri w" data-a=resume>▶ Reprendre le match</button></div>` : ''}
+  ${f('outdoor')}${f('indoor')}<div class=row><button class=btn data-a=settings>Paramètres</button></div>`;
+}
+function setupStrategy(c) {
+  const key=[V.fmt,V.gk,...V.sel,'|',...V.bench].join(':');
+  if(V.strategyKey!==key){V.strategyKey=key;V.manualRot=false;}
+  const present=players.filter(p=>V.sel.includes(p.id));const s=E.create(c,present.map(p=>({id:p.id,name:p.id})),V.gk,present.filter(p=>p.id!==V.gk&&!V.bench.includes(p.id)).map(p=>p.id),0);
+  if(!V.manualRot) V.rot=E.recommend(s).interval/60000;
+  return E.simulate(s, Math.round(V.rot*60000));
+}
+function setup() {
+  const c = formats[V.fmt], pres = players.filter(p => V.sel.includes(p.id)), sn = shortNames(players), fld = pres.filter(p => p.id !== V.gk), need = c.slots - 1, bn = Math.max(0, pres.length - c.slots), ok = V.gk && V.bench.length === bn && pres.length >= 2;
+  const strategy=ok?setupStrategy(c):null;
+  const card = (p, cls, a, detail = "") => `<button class="pc ${cls}" data-a="${a}"><span class=nm>${esc(sn[p.id])}</span><i>${esc(detail)}</i></button>`;
+  return `<div class=hd><button class=ic data-a=home>‹</button><span class=pill>${esc(c.label)}</span></div><h1>Préparer le match</h1>
+  <h2>1 · Joueuses présentes</h2><div class=summaryline><span><b>${pres.length} présentes</b> · ${bn} remplaçante(s)${pres.length<c.slots?' · effectif réduit':''}</span><button class="btn compact" data-a=editPresent>${V.editPresent?'Réduire':'Modifier'}</button></div>
+  ${V.editPresent?`<div class=g2>${eligible().map(p => card(p, V.sel.includes(p.id) ? 'on' : '', 'tog:' + p.id)).join('')}</div><button class="btn w" data-a=add>+ Ajouter une joueuse</button>`:''}
+  <h2>2 · Gardienne fixe</h2>${V.gk&&!V.editGk?`<div class=summaryline><b>🧤 ${esc(sn[V.gk])}</b><button class="btn compact" data-a=editGk>Changer</button></div>`:`<div class=g2>${pres.map(p => card(p, V.gk === p.id ? 'gk' : '', 'gk:' + p.id)).join('')}</div>`}
+  <h2>3 · Banc de départ <span class=mu>(${V.bench.length}/${bn})</span></h2><div class=mu>${!V.gk ? 'Choisissez d’abord la gardienne.' : bn ? `Sélectionnez les ${bn} joueuses qui commencent sur le banc. Les autres commencent sur le terrain.` : 'Toutes les joueuses commencent sur le terrain.'}</div><div class=g2 style="margin-top:6px">${V.gk && bn ? fld.map(p => card(p, V.bench.includes(p.id) ? 'on' : '', 'st:' + p.id, V.bench.includes(p.id) ? '✓ Banc' : 'Terrain')).join('') : ''}</div>
+  ${ok&&bn?`<h2>4 · Rotation recommandée</h2><div class="card timing"><div class=sw><button class=step data-a=rot data-v=-0.5 aria-label="Diminuer">−</button><strong>${fmt(Math.round(V.rot*60000))}</strong><button class=step data-a=rot data-v=0.5 aria-label="Augmenter">+</button></div><p>Temps de jeu idéal : ${fmt(c.periods*c.periodMin*60000*Math.min(1,need/Math.max(1,fld.length)))} par joueuse de champ.</p><div class=mu>${V.fmt==='indoor'?'Intervalle entre deux groupes, adapté au banc. ':''}Les changements proches d’une pause sont regroupés.${strategy.spread>120000?' Ce rythme peut créer davantage d’écart de temps de jeu.':''}</div></div>`:''}
+  <button class="btn pri w" data-a=begin ${ok ? '' : 'disabled'}>Démarrer le match</button>${ok ? '' : '<div class=mu>Choisissez la gardienne et complétez la composition.</div>'}`;
+}
+function match() {
+  const R = E.rep(M, Date.now()), ids = R.order, gp = E.gkProblem(M, Date.now());
+  const cardOf = id => { const p = R.P[id]; return `<button class="pc ${id === R.gk ? 'gk' : p.pos === 'bench' ? 'bn' : ''}" data-a="pl:${id}"><span class=nm>${id === R.gk ? '🧤 ' : ''}${esc(dn(id))}</span><b data-k="p:${id}"></b><i data-k="c:${id}"></i></button>`; };
+  const fl = ids.filter(i => R.P[i].pos === 'field'), bn = ids.filter(i => R.P[i].pos === 'bench'), out = ids.filter(i => ['out','gone'].includes(R.P[i].pos));
+  const rot = rotationHtml();
+  return `<div class=hd><span class=pill data-k=phase></span><span class="mu sm" data-k=per></span><button class=ic data-a=menu aria-label=Menu>⋯</button></div>
+  <div class=top><div class=ringw><svg viewBox="0 0 160 160"><defs><linearGradient id=g x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#3b7bff"/><stop offset=.55 stop-color="#7c4dff"/><stop offset=1 stop-color="#ff5fa8"/></linearGradient></defs><circle cx=80 cy=80 r=70 class=trk /><circle cx=80 cy=80 r=70 class=prg data-k=ring /></svg><div class=ctr><b data-k=left></b><span class="mu sm">${M.phase==='break'?'pause':'restant'}</span></div></div>
+  <div class=info>Prochaine rotation<b class=big data-k=next></b>Match <b data-k=tot></b></div></div>
+  <div class=row><button class="btn pri" data-a=run data-k=runbtn></button><button class=btn data-a=manual>⇄ Changement</button></div>
+  ${M.phase === 'break' ? '<div class=card>Pause · <b data-k=breakleft></b><span class=mu> · reprise manuelle</span></div>' : ''}${gp ? `<div class=alert>⚠️ ${esc(gp)} <button class="btn no" data-a=gkmenu>Résoudre</button></div>` : ''}<div id=rotation>${rot}</div>${V.newTiming?`<div class=card><div class=mu>Effectif modifié — nouveau rythme conseillé : <b>${fmt(V.newTiming)}</b></div><button class="btn w" data-a=applyTiming>Appliquer</button></div>`:''}
+  <h2>Sur le terrain (${R.fieldCount}/${M.cfg.slots})</h2><div class=g4>${fl.map(cardOf).join('')}</div>
+  ${bn.length ? `<h2>Banc</h2><div class=g4>${bn.map(cardOf).join('')}</div>` : '<p class=mu>Aucune remplaçante.</p>'}
+  ${out.length ? `<h2>Indisponibles</h2><div class=g4>${out.map(i => `<button class="pc out" data-a="pl:${i}"><span class=nm>${esc(dn(i))}</span><i>${fmt(R.P[i].play)} · ${R.P[i].pos==='gone'?'sortie définitive':'indisponible'}</i></button>`).join('')}</div>` : ''}`;
+}
+function result() {
+  const r = V.rec, mx = Math.max(...r.rows.map(x => x.play), 1);
+  return `<h1>Bilan du match</h1><div class=mu>${esc(new Date(r.date).toLocaleString('fr-BE'))} · ${esc(r.fmt)} · durée jouée ${fmt(r.duration)}</div>
+  <div class=card><b>Écart global : ${fmt(r.spread)}</b> <span class=mu>(joueuses comparables, ajusté à la disponibilité)</span><br><span class="mu sm">Écart brut des joueuses présentes tout le match : ${fmt(r.rawSpread)}.</span></div>
+  ${r.rows.map(x => `<div class=card style="padding:12px"><div class=sw style="border:0;padding:0"><b>${esc(x.name)}${x.wasGk ? ' 🧤' : ''}${x.out ? ' (indisponible)' : ''}</b><span><b>${fmt(x.play)}</b></span></div><div class=bar><i style="width:${x.play / mx * 100}%"></i></div>
+  <div class="mu sm">champ ${fmt(x.champMs)}${x.gkMs ? ' · gardienne ' + fmt(x.gkMs) : ''} · banc ${fmt(x.bench)} · ${x.subs} chgt${x.diff == null ? '' : ' · cible ' + fmt(x.target) + ' · écart ' + sgn(x.diff)}</div></div>`).join('')}
+  <p class=mu>Bilan temporaire : il disparaît au retour à l’accueil.</p><button class="btn pri w" data-a=home>Terminer</button>`;
+}
+function settings() {
+  const f = formats[V.fmt], num = (k, l, step) => `<div class=sw><b>${l}</b><button class=step data-a=fp data-v="${k}:-1">−</button><span style="min-width:28px;text-align:center">${f[k]}</span><button class=step data-a=fp data-v="${k}:1">+</button></div>`;
+  return `<div class=hd><button class=ic data-a=home>‹</button></div><h1>Paramètres</h1>
+  <h2>Effectif <span class=mu>(local, jamais envoyé)</span></h2><div class=card>${players.map(p => `<div class=sw><b>${esc(fullName(p))}</b><button class=step data-a="ren:${p.id}">✎</button><button class=step data-a="del:${p.id}">🗑</button></div>`).join('') || '<span class=mu>Aucune joueuse.</span>'}
+  <button class="btn w" data-a=add>+ Ajouter une joueuse</button></div>
+  <h2>Règles — ${esc(f.label)}</h2><div class=row><button class=btn data-a=fmtset data-v=outdoor>Outdoor</button><button class=btn data-a=fmtset data-v=indoor>Indoor</button></div>
+  <div class=card>${V.fmt === 'indoor' ? '<p>6 joueuses · 4 × 10 min · pauses 1 / 3 / 1 min</p>' : num('slots', 'Joueuses sur le terrain (gardienne incl.)')}${V.fmt === 'indoor' ? '' : num('periods', 'Nombre de périodes')}${V.fmt === 'indoor' ? '' : num('periodMin', 'Durée d\'une période (min)')}${V.fmt === 'indoor' ? '' : num('breakMin', 'Pause entre périodes (min)')}${num('rotMin', 'Intervalle de rotation visé (min)')}<button class="btn w" data-a=resetFmt>Revenir aux valeurs par défaut</button>
+  <p class="mu sm">Paramètres sportifs définis pour l’équipe. L’indoor conserve les 4 × 10 min et les pauses 1 / 3 / 1 min.</p></div>
+  <h2>Données</h2><div class=card><button class="btn w" data-a=alerts>Alertes sonores et vibrations : ${LS.get('wmm3.alerts',true)?'activées':'désactivées'}</button><button class="btn w" data-a=testSound>Tester les alertes</button>
+  <p class="mu sm">${HTTP ? 'Mode installable : mode hors ligne actif après le premier chargement.' : 'Ouvert depuis un fichier local : mode hors ligne/installation (PWA) désactivé, le reste fonctionne.'}</p></div>`;
+}
+// ---- feuilles ----
+function sheetHtml() {
+  const S = V.sheet; if (!S) return ''; const now = Date.now(); let h = ''; const bdc = S.t === 'gap' ? '' : 'data-a=close', btn = (a, t, c = '') => `<button class="btn w ${c}" data-a="${a}">${t}</button>`;
+  const agoRow = `<div class=sw><b>Heure du changement : ${V.ago ? 'il y a ' + V.ago + ' min' : 'maintenant'}</b><button class=step data-a=ago data-v=-1>−</button><button class=step data-a=ago data-v=1>+</button></div>`;
+  if (['pl', 'manual', 'gk'].includes(S.t) && !M) return '';
+  const R = M && S.t !== 'overwrite' ? E.rep(M, now) : null;
+  if (S.t === 'pl') { const p = R.P[S.id], isGk = S.id === R.gk, tg = E.targets(M, now)[S.id], l = p;
+    h = `<h2 style="margin:0">${esc(fn(S.id))}${isGk ? ' 🧤' : ''}</h2><div class="mu sm">jeu ${fmt(l.play)} (champ ${fmt(l.play - l.gk)}${l.gk ? ', gardienne ' + fmt(l.gk) : ''}) · banc ${fmt(l.bench)} · ${l.subs} chgt · ${p.pos === 'field' ? 'sur le terrain' : p.pos === 'bench' ? 'attente' : 'état'} depuis ${fmt(R.t - l.chg)}${tg != null ? ' · cible ' + fmt(tg) + ' · écart ' + sgn((l.play - l.gk) - tg) : ''}</div>${agoRow}`;
+    if (isGk) h += btn('gkmenu', 'Remplacer la gardienne…');
+    else if (p.pos === 'field') h += `<h2>Sort pour…</h2>${ids(R, 'bench').map(x => btn(`do:sub:${S.id}:${x}`, esc(dn(x)) + ` <span class=mu>(${fmt(R.P[x].play)})</span>`)).join('') || '<div class=mu>Aucune remplaçante.</div>'}${btn('do:out:' + S.id, 'Blessée / indisponible', 'no')}${btn('do:gone:' + S.id, 'Sortie définitive')}${btn('do:gk:' + S.id, 'Devient gardienne (échange)')}`;
+    else if (p.pos === 'bench') h += `<h2>Entre à la place de…</h2>${R.fieldCount < M.cfg.slots ? btn('do:enter:' + S.id, 'Place libre', 'ok') : ''}${ids(R, 'field').filter(x => x !== R.gk).map(x => btn(`do:sub:${x}:${S.id}`, esc(dn(x)))).join('')}${btn('do:out:' + S.id, 'Blessée / indisponible', 'no')}${btn('do:gone:' + S.id, 'Sortie définitive')}${btn('do:gk:' + S.id, 'Devient gardienne')}`;
+    else if(p.pos==='out') h += btn('do:back:' + S.id, 'Remettre sur le banc', 'ok')+btn('do:gone:' + S.id,'Sortie définitive');else h+='<p>Sortie définitive enregistrée.</p>'; }
+  if (S.t === 'manual') h = `<h2 style="margin:0">Changement manuel</h2>${agoRow}` + (S.out ? `<h2>${esc(dn(S.out))} sort — qui entre ?</h2>${ids(R, 'bench').map(x => btn(`do:sub:${S.out}:${x}`, esc(dn(x)))).join('') || '<div class=mu>Aucune remplaçante.</div>'}` : `<h2>Qui sort ?</h2><div class=g2>${ids(R, 'field').filter(x => x !== R.gk).map(x => `<button class=pc data-a="mo:${x}"><span class=nm>${esc(dn(x))}</span></button>`).join('')}</div>`);
+  if (S.t === 'gk') h = `<h2 style="margin:0">Gardienne</h2><div class=mu>La nouvelle gardienne prend le poste ; l'ancienne ${R.gk ? 'reste disponible comme joueuse de champ (échange)' : 'est indisponible'}.</div>${agoRow}
+    ${R.gk ? btn('gkinj', 'Gardienne blessée / part : la remplacer', 'no') : ''}<h2>Nouvelle gardienne</h2>${R.order.filter(x => x !== R.gk && !['out','gone'].includes(R.P[x].pos)).map(x => btn(`do:${S.inj ? 'gkinj' : 'gk'}:${x}`, esc(dn(x)))).join('')}`;
+  if (S.t === 'menu') h = `<h2 style="margin:0">Menu</h2><div class=sw><b>Rythme ${fmt(M.cfg.rotMin*60000)}</b><button class=step data-a=mrot data-v=-0.5>−</button><button class=step data-a=mrot data-v=0.5>+</button></div>
+    ${btn('add', '+ Ajouter une joueuse')}${btn('whistle', '🏁 Fin de période au coup de sifflet')}${btn('gkmenu', '🧤 Changer de gardienne')}${btn('clockfix', '⏱ Corriger le temps écoulé')}${btn('undo', '↩ Annuler le dernier événement' + (M.events.length ? ` (${esc(M.events[M.events.length - 1].type)})` : ''))}
+    ${eligible().filter(p => !M.names[p.id]).map(p => btn('late:' + p.id, 'Arrivée tardive : ' + esc(fullName(p)))).join('')}${btn('testSound', '🔊 Test son / vibration')}${btn('endask', 'Terminer le match', 'no')}`;
+  if (S.t === 'end') h = `<h2 style="margin:0">Terminer le match ?</h2><p>Le bilan sera calculé sur la durée réellement jouée (${fmt(E.el(M, now))}).</p><div class=row>${btn('endok', 'Terminer', 'no')}${btn('close', 'Annuler')}</div>`;
+  if (S.t === 'gap') h = `<h2 style="margin:0">Match retrouvé</h2><p>Le chrono tournait quand la page s'est fermée, il y a <b>${fmt(now - (M.seen || now))}</b>. Que s'est-il passé ? <span class=mu>(rien ne bouge avant votre réponse)</span></p>${btn('gapkeep', 'Le match a continué : garder le chrono', 'ok')}${btn('gappause', 'Mettre en pause à l\'instant de la fermeture', 'wa')}${btn('clockfix', 'Saisir le temps de match exact')}`;
+  if (S.t === 'overwrite') h = `<h2 style="margin:0">Un match est déjà en cours</h2><p>Créer un nouveau match effacerait le match en cours.</p>${btn('resume', 'Reprendre le match en cours', 'ok')}${btn('discard', 'Abandonner l\'ancien match et en créer un', 'no')}${btn('close', 'Annuler')}`;
+  if (S.t === 'add') h = `<h2>Ajouter une joueuse</h2><label>Prénom et initiales si nécessaire<input id=playerName maxlength=60 autocomplete=off style="width:100%;padding:12px;font:inherit"></label><p><label><input id=permanent type=checkbox checked> Conserver dans l’effectif ${esc(V.fmt)}</label></p>${btn('addsave','Ajouter','pri')}${btn('close','Annuler')}`;
+  return `<div class=bd ${bdc}></div><div class=sh>${h}</div>`;
+}
+const ids = (R, pos) => R.order.filter(i => R.P[i].pos === pos);
+// ---- rendu ----
+function render() { try { if (M && V.screen === 'match' && !V.recovering) syncPreview(Date.now()); $('#app').innerHTML = ({ home, setup, match, result, settings })[V.screen](); sheet(); upd(); window.__wmm_ok = true; } catch (e) { console.error(e); wmmFatal(e.message); } }
+function sheet() { $('#sheet').innerHTML = sheetHtml(); $('#sheet').style.pointerEvents = V.sheet ? 'auto' : 'none'; }
+function upd() {
+  if (V.screen !== 'match' || !M) return; const now = Date.now(), t = E.el(M, now), pm = M.cfg.periodMin * 6e4, pi = Math.min(M.period, M.cfg.periods - 1), pt = t - (M.period >= M.cfg.periods ? pi : M.period) * 0 - (pi ? M.ends[pi - 1] || 0 : 0);
+  const set = (k, v) => { const e = document.querySelector(`[data-k="${k}"]`); if (e && e.textContent !== v) e.textContent = v; };
+  const R = E.rep(M, now), sm = E.summary(M, now), tg = E.targets(M, now), bench = E.hasBench(M, now), rem = E.total(M) - t;
+  set('breakleft', fmt(E.breakLeft(M, now)));
+  set('left', fmt(M.phase==='break'?E.breakLeft(M,now):pm-pt)); set('per', `Période ${pi + 1}/${M.cfg.periods}`); set('tot', fmt(t) + ' / ' + fmt(E.total(M)));
+  set('next', !bench ? 'Aucune rotation nécessaire' : M.nextDue>=E.total(M) ? '—' : M.phase!=='break' && M.nextDue === (M.ends[M.period-1]||0)+pm ? 'À la pause' : fmt(Math.max(0, M.nextDue - t)));
+  const nx = document.querySelector('[data-k=next]'); if (nx) nx.style.fontSize = bench ? '' : '15px';
+  set('phase', { ready: 'Prêt', play: '● En jeu', paused: '⏸ Pause', break: '☕ Pause (temps non compté)', done: 'Terminé' }[M.phase] || '');
+  set('runbtn', M.running ? '⏸ Pause' : M.phase === 'ready' ? '▶ Démarrer' : M.phase === 'break' ? `▶ Période ${pi + 1}` : '▶ Reprendre'); set('spread', fmt(sm.spread));
+  const r = document.querySelector('[data-k=ring]'); if (r) r.style.strokeDashoffset = 440 * (M.phase==='break'?1-E.breakLeft(M,now)/Math.max(1,M.breakDuration):Math.min(1,Math.max(0,pt/pm)));
+  const dm = {}; sm.rows.forEach(x => { dm[x.id] = x.diff; });
+  for (const id of R.order) { const p = R.P[id]; set('p:' + id, p.pos === 'bench' ? '⏳ ' + fmt(R.t - p.chg) : fmt(p.play));
+    set('c:' + id, p.pos === 'bench' ? 'jeu ' + fmt(p.play) : (dm[id] == null ? '' : sgn(dm[id]) + ' · ') + '▶' + fmt(R.t - p.chg)); }
+}
+// ---- actions ----
+const closeAll = () => { V.sheet = null; V.ago = 0; };
+function afterEdit(rosterChanged=false) { const now=Date.now();E.replan(M, now);if(rosterChanged){const r=E.recommend(M,now);V.newTiming=E.hasBench(M,now)&&Math.abs(r.interval-M.cfg.rotMin*60000)>=30000?r.interval:null;} V.prop = null; V.previewKey = null; save(); closeAll(); }
+function finish() { const r = E.summary(M, Date.now()), rec = Object.assign(r, { date: Date.now(), fmt: M.cfg.label, cfg: M.cfg }); M = null; removeLocal('wmm3.cur'); store(); unwake(); V.rec = rec; V.screen = 'result'; V.prop = null; V.sheet = null; V.newTiming=null; V.recovering = false; }
+function autoStart() { const fld = V.sel.filter(id => id !== V.gk); const n = Math.max(0, fld.length - (formats[V.fmt].slots - 1)); V.bench = V.gk ? V.bench.filter(id => fld.includes(id)).slice(0,n) : []; }
+function doEvent(k, x, y) { const now = Date.now(), t = V.ago ? Math.max(0, E.el(M, now) - V.ago * 6e4) : undefined; let ok = false;
+  if (k === 'sub') ok = E.sub(M, now, x, y, t); if (k === 'enter') ok = E.enter(M, now, x, t); if (k === 'out') ok = E.setOut(M, now, x, t); if(k==='gone')ok=E.setGone(M,now,x,t); if (k === 'back') ok = E.back(M, now, x, t); if (k === 'gk') ok = E.setGk(M, now, x, t); if (k === 'gkinj') ok = E.replaceInjuredGk(M, now, x, t);
+  if (!ok) { toast('Changement impossible ou incohérent : rien n\'a été enregistré.'); setTimeout(() => { const e = $('#toast'); e && e.remove(); }, 3000); return; } afterEdit(['out','gone','back','gkinj','gk'].includes(k)); }
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-a]'); if (!el) return; const [a, ...r] = el.dataset.a.split(':'), v = el.dataset.v, id = r[0], now = Date.now(), c = formats[V.fmt];
+  try { LS.get('wmm3.alerts',true)&&navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+  if(M&&V.screen==='match'&&M.running){const state=E.tick(M,now);if(state==='end'){finish();render();return;}if(state==='periodEnd'){save();V.prop=null;V.previewKey=null;render();return;}}
+  if (pwaActivating && !M && V.screen==='home' && a==='fmt') { toast('Mise à jour en cours…'); return; }
+  const A = {
+    home: () => { if(V.screen!=='settings'&&V.screen!=='home'&&M){save();}  V.rec = null; V.prop = null; if(!M)players = players.filter(p=>!p.temporary); unwake(); V.screen = 'home'; }, settings: () => { V.screen = 'settings'; }, close: closeAll,
+    fmt: () => { if (M) { V.sheet = { t: 'overwrite' }; V.pendFmt = v; return; } newMatch(v); }, discard: () => { M = null; removeLocal('wmm3.cur'); V.sheet = null; newMatch(V.pendFmt); },
+    tog: () => { V.sel = V.sel.includes(id) ? V.sel.filter(x => x !== id) : [...V.sel, id]; if (!V.sel.includes(V.gk)) {V.gk=null;V.editGk=true;} autoStart(); },
+    editPresent:()=>{V.editPresent=!V.editPresent;},editGk:()=>{V.editGk=!V.editGk;},gk: () => { V.gk = id; V.editPresent=false;V.editGk=false;autoStart(); }, st: () => { if (!V.gk || id === V.gk || !V.sel.includes(id)) return; const n = Math.max(0, V.sel.length - c.slots); if (V.bench.includes(id)) V.bench = V.bench.filter(x => x !== id); else if (V.bench.length < n) V.bench.push(id); },
+    rot: () => { V.manualRot=true; V.rot = Math.max(1, Math.min(10, V.rot + +v)); },
+    begin: () => { if (!V.gk || !V.sel.includes(V.gk) || V.sel.length < 2 || V.bench.length !== Math.max(0,V.sel.length-c.slots)) return; initAudio(); const pr = players.filter(p => V.sel.includes(p.id)), cfg = Object.assign({}, c, { rotMin: V.rot }), sn = shortNames(players);
+      M = E.create(cfg, pr.map(p => ({ id: p.id, name: fullName(p) })), V.gk, pr.filter(p => p.id !== V.gk && !V.bench.includes(p.id)).map(p => p.id), now); M.names = {}; players.forEach(p => { if (V.sel.includes(p.id) || true) M.names[p.id] = { s: sn[p.id], f: fullName(p), in: V.sel.includes(p.id) }; });
+      Object.keys(M.names).forEach(k => { if (!V.sel.includes(k)) delete M.names[k]; }); M.allNames = sn; save(); V.screen = 'match'; V.prop = null; V.previewKey = null; E.replan(M,now); E.start(M,now); save(); wake(); },
+    resume: () => { initAudio(); V.sheet = null; V.screen = 'match'; V.fmt = M.cfg.label.toLowerCase(); V.prop = null; V.previewKey = null; if(M.running){const r=E.tick(M,now);if(r==='end'){finish();return;}save();} wake(); },
+    gapkeep: () => { V.recovering = false; closeAll(); }, gappause: () => { E.pause(M, M.seen); V.recovering = false; closeAll(); save(); },
+    clockfix: () => { const x = prompt('Temps de match écoulé (mm:ss ou minutes) :', fmt(E.el(M, now))); if (x == null) return 1; const m = x.split(':'), ms = m.length > 1 ? (+m[0] * 60 + +m[1]) * 1000 : +m[0] * 6e4;
+      if (!isFinite(ms) || ms < 0) { toast('Valeur invalide'); return; } if(E.setClock(M,now,ms)===null){toast('Correction incompatible avec le journal existant.');return 1;} V.recovering = false; closeAll(); save(); },
+    run: () => { initAudio(); if (M.running) E.pause(M, now); else E.start(M, now); wake(); save(); },       // toujours possible, même avec une rotation proposée
+    whistle: () => { const x = E.endPeriodNow(M, now); closeAll(); V.prop = null; if (x === 'end') return finishNow(); save(); },
+    pl: () => { V.sheet = { t: 'pl', id }; }, manual: () => { V.sheet = { t: 'manual', out: null }; }, mo: () => { V.sheet = { t: 'manual', out: id }; }, menu: () => { V.sheet = { t: 'menu' }; },
+    gkmenu: () => { V.sheet = { t: 'gk' }; }, gkinj: () => { V.sheet = { t: 'gk', inj: true }; }, ago: () => { V.ago = Math.max(0, Math.min(60, V.ago + +v)); },
+    do: () => { doEvent(r[0], r[1], r[2]); }, late: () => { const p = players.find(x => x.id === id), sn = M.allNames || shortNames(players); if (E.addLate(M, now, { id, name: fullName(p) }, V.ago ? Math.max(0, E.el(M, now) - V.ago * 6e4) : undefined)) { M.names[id] = { s: sn[id], f: fullName(p) }; afterEdit(true); } },
+    undo: () => { const e=E.undo(M);if(e?.type==='late')delete M.names[e.id];afterEdit(true); }, applyTiming:()=>{if(V.newTiming){M.cfg.rotMin=V.newTiming/60000;V.newTiming=null;afterEdit();}}, mrot: () => { M.cfg.rotMin = Math.max(1,Math.min(10,M.cfg.rotMin + +v));V.newTiming=null;E.replan(M, now); save(); },
+    alerts:()=>{LS.set('wmm3.alerts',!LS.get('wmm3.alerts',true));},
+    testSound: () => { initAudio(); beep(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} toast(AC ? '🔊 Son lancé (si rien : volume / mode silencieux).' : 'Audio non disponible sur ce navigateur — les alertes visuelles restent actives.'); setTimeout(() => { const t = $('#toast'); t && t.remove(); }, 3000); },
+    endask: () => { V.sheet = { t: 'end' }; }, endok: () => finishNow(),
+    r1: () => { if (!M || M.phase === 'done' || V.recovering || !V.prop?.length) return; const i = +id, p = V.prop[i]; if (!p || !E.apply(M, now, p)) toast('Ce changement n\'est plus valable : ignoré.'); V.prop.splice(i,1); if(V.prop.length){V.previewKey=M.seq+':'+M.events.length+':'+M.nextDue+':'+M.period;save();}else finalizeProp(now); },    // revalidé à l'instant du clic
+    rall: () => { if (!M || M.phase === 'done' || V.recovering || !V.prop?.length) return; if(!E.applyBatch(M,now,V.prop)){toast('Changements devenus impossibles : aucun changement enregistré.');} V.prop=[];finalizeProp(now); },
+    rpost: () => { M.nextDue = Math.min(E.total(M),(M.ends[M.period-1]||0)+M.cfg.periodMin*60000,E.el(M, now) + 6e4); V.prop = null; save(); },
+    rmod: () => { V.sheet = { t: 'manual', out: null }; save(); },
+    ren: () => { const p = players.find(x => x.id === id), n = prompt('Prénom ; Nom', p.first + ';' + p.last); if (n) { const [f, ...l] = n.split(';'); p.first = f.trim(); p.last = l.join(';').trim(); store(); } },
+    del: () => { if (confirm('Supprimer cette joueuse ?')) { players = players.filter(x => x.id !== id); V.sel = V.sel.filter(x => x !== id); store(); } },
+    add: () => { V.sheet = { t:'add' }; }, addsave: addPlayer,
+    fmtset: () => { V.fmt = v; }, fp: () => { const [k, d] = v.split(':'); formats[V.fmt][k] = Math.max(k === 'breakMin' ? 0 : 1, formats[V.fmt][k] + +d); store(); },
+    resetFmt: () => { if (confirm('Rétablir les valeurs par défaut ?')) { formats[V.fmt] = Object.assign({}, E.FORMATS[V.fmt]); store(); } },
+    doupdate: () => { if (M) { toast('Mise à jour disponible après la fin du match.'); return 1; } pwaApply(); return 1; }
+  };
+  const keep = (A[a] || (() => {}))(); if (keep !== 1) render(); if(V.screen==='home') pwaInspect();
+});
+function newMatch(k) { V.fmt = k; V.rot = formats[k].rotMin; V.strategyKey=null; V.sel = eligible().map(p => p.id); V.gk = null; V.bench = []; V.editPresent=true;V.editGk=true;V.breakAlert=null;V.alertKey=null;V.screen = 'setup'; V.sheet = null; V.newTiming=null; autoStart(); }
+function finalizeProp(now) { E.replan(M, now); V.prop = null; V.previewKey = null; save(); }
+function finishNow() { finish(); render(); }
+
+function addPlayer() {
+  const name = ($('#playerName').value || '').trim(); if (players.some(p=>norm(p.first)===norm(name))){toast('Ce prénom existe déjà. Ajoutez une initiale si nécessaire.');return 1;} if (!name) { toast('Saisissez un prénom.'); return 1; }
+  const permanent = $('#permanent').checked;
+  const id = 'p' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const p = {id, first:name, last:'', formats:[M ? M.cfg.label.toLowerCase() : V.fmt], temporary:!permanent};
+  if (M && !E.addLate(M,Date.now(),{id,name})) { toast('Ajout impossible'); return 1; }
+  players.push(p); V.sel.push(id); store();
+  if (M) { M.names[id] = {s:name,f:name}; afterEdit(true); }
+  else { autoStart(); closeAll(); }
+}
+function syncPreview(now) {
+  if (V.recovering) return;
+  const key = M.seq + ':' + M.events.length + ':' + M.nextDue + ':' + M.period;
+  if (key !== V.previewKey) { V.prop = E.preview(M,now); V.previewKey = key; }
+  // Revalider les paires restantes après une validation partielle.
+  const R = E.rep(M,now);
+  V.prop = (V.prop || []).filter(r => R.P[r.inn]?.pos === 'bench' && (!r.out || R.P[r.out]?.pos === 'field'));
+}
+function rotationHtml() {
+  if (!M || V.recovering || !E.hasBench(M,Date.now()) || M.nextDue>=E.total(M)) return '';
+  const due = E.due(M,Date.now()), warn = M.running && M.nextDue - E.el(M,Date.now()) <= 30000;
+  return `<div class=rot style="animation:${due || warn ? '' : 'none'}"><b>${due ? '🔔 ROTATION CONSEILLÉE' : warn ? '🔔 PRÉPAREZ LE CHANGEMENT' : 'PROCHAINE ROTATION'}</b><span class="mu sm">${due ? ' · validez les changements effectués' : ' · validez quand les joueuses sont prêtes'}</span><div class=g2 style="margin-top:6px">${(V.prop || []).map((r,i)=>`<button class="btn ok" data-a="r1:${i}" style="min-height:44px;padding:6px;font-size:14px"><span class=pairout>${r.out ? esc(dn(r.out)) : 'Place libre'}</span><span class=pairarrow> ↓ </span><span class=pairin>${esc(dn(r.inn))} ✓</span></button>`).join('')}</div>${V.prop?.length ? '' : '<div class=mu>Aucun échange utile à cette échéance.</div>'}<div class=row style="margin-top:6px"><button class="btn ok" data-a=rall ${V.prop?.length ? '' : 'disabled'} style="min-height:44px">Effectuer les changements</button><button class="btn wa" data-a=rpost style="min-height:44px">Reporter</button><button class=btn data-a=rmod style="min-height:44px">Modifier</button></div></div>`;
+}
+function refreshRotation(now) {
+  syncPreview(now);
+  const delta = M.nextDue - E.el(M,now);
+  const alertKey = M.nextDue + ':' + (delta <= 0 ? 'due' : 'warn');
+  if (V.prop?.length && M.running && delta <= 30000 && V.alertKey !== alertKey) { V.alertKey = alertKey; alertUser(); }
+  const el = $('#rotation'), html = rotationHtml(); if (el && V.rotHtml !== html) { el.innerHTML = html; V.rotHtml = html; }
+  if (E.due(M,now) && !V.prop?.length) { M.nextDue=E.schedule(M).find(x=>x>E.el(M,now)+1000)??E.total(M); V.previewKey = null; save(); }
+}
+
+// ---- boucle ----
+let lastSave = 0;
+setInterval(() => {
+  if (!M || V.screen !== 'match' || V.recovering) return;              // rien d'automatique tant que le coach n'a pas confirmé la récupération
+  const now = Date.now(), r = E.tick(M, now);
+  if(M.phase==='break'&&E.breakLeft(M,now)===0&&V.breakAlert!==M.period){V.breakAlert=M.period;alertUser();} if (r) { alertUser(); V.prop = null; if (r === 'end') { finish(); return render(); } save(); render(); }
+  refreshRotation(now);
+  upd(); if (now - lastSave > 3000) { lastSave = now; save(); }
+}, 250);
+window.addEventListener('pagehide', () => { if (M) { if (!V.recovering) M.seen = Date.now(); save(); } });
+// ---- Mise à jour PWA : activation uniquement à l'accueil, hors match ----
+let pwaRegistration=null, pwaReloadPending=false, pwaActivating=false, pwaLastCheck=0;
+function pwaSafe() {
+  return !M && V.screen==='home' && !document.hidden && !LS.get('wmm3.cur',null) && !LS.get('wmm2.cur',null);
+}
+function pwaApply() {
+  if (!pwaSafe()) return;
+  if (pwaReloadPending) { pwaActivating=true; location.reload(); return; }
+  if (!pwaRegistration?.waiting || pwaActivating) return;
+  pwaActivating=true;
+  pwaRegistration.waiting.postMessage({type:'SKIP'});
+  // Si le navigateur refuse ou retarde l'activation, autoriser une nouvelle tentative.
+  setTimeout(()=>{if(!pwaReloadPending)pwaActivating=false;},10000);
+}
+function pwaInspect() {
+  V.update=!!pwaRegistration?.waiting || pwaReloadPending;
+  pwaApply();
+}
+function pwaCheck(force=false) {
+  pwaInspect();
+  if (!pwaRegistration || document.hidden || !navigator.onLine) return;
+  if (!force && Date.now()-pwaLastCheck<30000) return;
+  pwaLastCheck=Date.now();
+  pwaRegistration.update().then(pwaInspect).catch(()=>{});
+}
+if (HTTP && 'serviceWorker' in navigator) {
+  let hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if (!hadController) { hadController=true; return; }
+    pwaReloadPending=true; V.update=true; pwaActivating=false; pwaApply();
+  });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    pwaRegistration=reg;
+    function watch(worker) { if(worker) worker.addEventListener('statechange',pwaInspect); }
+    watch(reg.installing); reg.addEventListener('updatefound',()=>watch(reg.installing));
+    pwaCheck(true);
+  }).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pwaCheck(true);});
+  window.addEventListener('pageshow',()=>pwaCheck(true));
+  window.addEventListener('online',()=>pwaCheck(true));
+  window.addEventListener('storage',e=>{if(e.key==='wmm3.cur'||e.key==='wmm2.cur')pwaInspect();});
+  setInterval(()=>pwaCheck(),60000);
+}
+
+render();
+</script></body></html>
