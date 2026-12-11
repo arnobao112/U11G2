@@ -41,7 +41,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && M 
 // ---- vues ----
 function home() {
   const f = k => { const c = formats[k]; return `<button class="card fmt" data-a=fmt data-v=${k}><b>${k === 'outdoor' ? 'OUTDOOR' : 'INDOOR'}</b><span>${c.slots} joueuses (gardienne incluse) · ${c.periods} × ${c.periodMin} min · pause ${(c.breaks || [c.breakMin]).join(" / ")} min · rotation intelligente</span></button>`; };
-  return `<header class="team-home"><img class="team-logo" src="team-logo.webp" alt="Blason Wellington U11G2" width="88" height="88"><div><h1>Wellington U11G2</h1><div class=mu>Match Manager · V3.3.3</div></div></header>
+  return `<header class="team-home"><img class="team-logo" src="team-logo.webp" alt="Blason Wellington U11G2" width="88" height="88"><div><h1>Wellington U11G2</h1><div class=mu>Match Manager · V3.3.4</div></div></header>
   ${V.update ? `<div class=alert>Mise à jour disponible. <button class="btn ok" data-a=doupdate>Mettre à jour</button></div>` : ''}
   ${M ? `<div class=card><b>Match en cours</b> · ${esc(M.cfg.label)} · ${fmt(E.el(M, Date.now()))}<button class="btn pri w" data-a=resume>▶ Reprendre le match</button></div>` : ''}
   ${f('outdoor')}${f('indoor')}<div class=row><button class=btn data-a=settings>Paramètres</button></div>`;
@@ -110,6 +110,11 @@ function sheetHtml() {
     else if (p.pos === 'field') h += `<h2>Sort pour…</h2>${ids(R, 'bench').map(x => btn(`do:sub:${S.id}:${x}`, esc(dn(x)) + ` <span class=mu>(${fmt(R.P[x].play)})</span>`)).join('') || '<div class=mu>Aucune remplaçante.</div>'}${btn('do:out:' + S.id, 'Blessée / indisponible', 'no')}${btn('do:gone:' + S.id, 'Sortie définitive')}${btn('do:gk:' + S.id, 'Devient gardienne (échange)')}`;
     else if (p.pos === 'bench') h += `<h2>Entre à la place de…</h2>${R.fieldCount < M.cfg.slots ? btn('do:enter:' + S.id, 'Place libre', 'ok') : ''}${ids(R, 'field').filter(x => x !== R.gk).map(x => btn(`do:sub:${x}:${S.id}`, esc(dn(x)))).join('')}${btn('do:out:' + S.id, 'Blessée / indisponible', 'no')}${btn('do:gone:' + S.id, 'Sortie définitive')}${btn('do:gk:' + S.id, 'Devient gardienne')}`;
     else if(p.pos==='out') h += btn('do:back:' + S.id, 'Remettre sur le banc', 'ok')+btn('do:gone:' + S.id,'Sortie définitive');else h+='<p>Sortie définitive enregistrée.</p>'; }
+  if (S.t === 'rotationPick') {
+    const pair = V.prop?.[S.i];
+    const choices = pair && S.key === V.previewKey ? rotationChoices(R,S.i,S.side) : [];
+    h = `<h2 style="margin:0">${S.side==='out'?'Qui sort du terrain ?':'Qui entre sur le terrain ?'}</h2><p class=mu>La rotation reste à valider.</p>${choices.map(x=>btn('rpick:'+encodeURIComponent(x),esc(dn(x))+(pair[S.side]===x?' ✓':''),pair[S.side]===x?'ok':'')).join('') || '<p>Cette proposition a changé.</p>'}${btn('close','Fermer')}`;
+  }
   if (S.t === 'manual') h = `<h2 style="margin:0">Changement manuel</h2>${agoRow}` + (S.out ? `<h2>${esc(dn(S.out))} sort — qui entre ?</h2>${ids(R, 'bench').map(x => btn(`do:sub:${S.out}:${x}`, esc(dn(x)))).join('') || '<div class=mu>Aucune remplaçante.</div>'}` : `<h2>Qui sort ?</h2><div class=g2>${ids(R, 'field').filter(x => x !== R.gk).map(x => `<button class=pc data-a="mo:${x}"><span class=nm>${esc(dn(x))}</span></button>`).join('')}</div>`);
   if (S.t === 'gk') h = `<h2 style="margin:0">Gardienne</h2><div class=mu>La nouvelle gardienne prend le poste ; l'ancienne ${R.gk ? 'reste disponible comme joueuse de champ (échange)' : 'est indisponible'}.</div>${agoRow}
     ${R.gk ? btn('gkinj', 'Gardienne blessée / part : la remplacer', 'no') : ''}<h2>Nouvelle gardienne</h2>${R.order.filter(x => x !== R.gk && !['out','gone'].includes(R.P[x].pos)).map(x => btn(`do:${S.inj ? 'gkinj' : 'gk'}:${x}`, esc(dn(x)))).join('')}`;
@@ -179,7 +184,8 @@ document.addEventListener('click', ev => {
     r1: () => { if (!M || M.phase === 'done' || V.recovering || !V.prop?.length) return; const i = +id, p = V.prop[i]; if (!p || !E.apply(M, now, p)) toast('Ce changement n\'est plus valable : ignoré.'); V.prop.splice(i,1); if(V.prop.length){V.previewKey=M.seq+':'+M.events.length+':'+M.nextDue+':'+M.period;save();}else finalizeProp(now); },    // revalidé à l'instant du clic
     rall: () => { if (!M || M.phase === 'done' || V.recovering || !V.prop?.length) return; if(!E.applyBatch(M,now,V.prop)){toast('Changements devenus impossibles : aucun changement enregistré.');} V.prop=[];finalizeProp(now); },
     rpost: () => { M.nextDue = Math.min(E.total(M),(M.ends[M.period-1]||0)+M.cfg.periodMin*60000,E.el(M, now) + 6e4); V.prop = null; save(); },
-    rmod: () => { V.sheet = { t: 'manual', out: null }; save(); },
+    redit: () => { const i=+id, side=r[1]; if(!M||!V.prop?.[i]||!['out','inn'].includes(side)||!V.prop[i][side])return; V.sheet={t:'rotationPick',i,side,key:V.previewKey}; },
+    rpick: () => { const S=V.sheet; if(!M||S?.t!=='rotationPick')return; syncPreview(now); if(S.key===V.previewKey) editRotation(E.rep(M,now),S.i,S.side,decodeURIComponent(id)); closeAll(); },
     ren: () => { const p = players.find(x => x.id === id), n = prompt('Prénom ; Nom', p.first + ';' + p.last); if (n) { const [f, ...l] = n.split(';'); p.first = f.trim(); p.last = l.join(';').trim(); store(); } },
     del: () => { if (confirm('Supprimer cette joueuse ?')) { players = players.filter(x => x.id !== id); V.sel = V.sel.filter(x => x !== id); store(); } },
     add: () => { V.sheet = { t:'add' }; }, addsave: addPlayer,
@@ -209,12 +215,23 @@ function syncPreview(now) {
   if (key !== V.previewKey) { V.prop = E.preview(M,now); V.previewKey = key; }
   // Revalider les paires restantes après une validation partielle.
   const R = E.rep(M,now);
-  V.prop = (V.prop || []).filter(r => R.P[r.inn]?.pos === 'bench' && (!r.out || R.P[r.out]?.pos === 'field'));
+  V.prop = (V.prop || []).filter(r => R.P[r.inn]?.pos === 'bench' && (!r.out || (R.P[r.out]?.pos === 'field' && r.out !== R.gk)));
+}
+function rotationChoices(R,i,side) {
+  if(!V.prop?.[i]||!['out','inn'].includes(side)||!V.prop[i][side])return [];
+  return ids(R,side==='out'?'field':'bench').filter(x=>x!==R.gk);
+}
+function editRotation(R,i,side,x) {
+  if(!rotationChoices(R,i,side).includes(x))return false;
+  const old=V.prop[i][side], other=V.prop.findIndex((p,j)=>j!==i&&p[side]===x);
+  if(other>=0)V.prop[other]={...V.prop[other],[side]:old};
+  V.prop[i]={...V.prop[i],[side]:x};return true;
 }
 function rotationHtml() {
   if (!M || V.recovering || !E.hasBench(M,Date.now()) || M.nextDue>=E.total(M)) return '';
-  const due = E.due(M,Date.now()), warn = M.running && M.nextDue - E.el(M,Date.now()) <= 30000;
-  return `<div class=rot style="animation:${due || warn ? '' : 'none'}"><b>${due ? '🔔 ROTATION CONSEILLÉE' : warn ? '🔔 PRÉPAREZ LE CHANGEMENT' : 'PROCHAINE ROTATION'}</b><span class="mu sm">${due ? ' · validez les changements effectués' : ' · validez quand les joueuses sont prêtes'}</span><div class=g2 style="margin-top:6px">${(V.prop || []).map((r,i)=>`<button class="btn ok" data-a="r1:${i}" style="min-height:44px;padding:6px;font-size:14px"><span class=pairout>${r.out ? esc(dn(r.out)) : 'Place libre'}</span><span class=pairarrow> ↓ </span><span class=pairin>${esc(dn(r.inn))} ✓</span></button>`).join('')}</div>${V.prop?.length ? '' : '<div class=mu>Aucun échange utile à cette échéance.</div>'}<div class=row style="margin-top:6px"><button class="btn ok" data-a=rall ${V.prop?.length ? '' : 'disabled'} style="min-height:44px">Effectuer les changements</button><button class="btn wa" data-a=rpost style="min-height:44px">Reporter</button><button class=btn data-a=rmod style="min-height:44px">Modifier</button></div></div>`;
+  const due=E.due(M,Date.now()), warn=M.running&&M.nextDue-E.el(M,Date.now())<=30000, n=V.prop?.length||0;
+  const line=(r,i,side)=>`<button class="rotation-person ${side==='out'?'leaving':'entering'}" data-a="redit:${i}:${side}" ${!r[side]?'disabled':''}><span class=rotation-icon aria-hidden=true>${side==='out'?'↓':'↑'}</span><span class=rotation-name><small>${side==='out'?'SORT DU TERRAIN':'ENTRE SUR LE TERRAIN'}</small><strong>${r[side]?esc(dn(r[side])):'Place libre'}</strong></span>${r[side]?'<span class=rotation-chevron aria-hidden=true>⌄</span>':''}</button>`;
+  return `<section class=rot style="animation:${due||warn?'':'none'}"><b>${due?'🔔 ROTATION CONSEILLÉE':warn?'🔔 PRÉPAREZ LE CHANGEMENT':'PROCHAINE ROTATION'}</b><div class="mu sm">${due?'Validez les changements effectués':'Validez quand les joueuses sont prêtes'}</div><div class=rotation-list>${(V.prop||[]).map((r,i)=>`<article class=rotation-pair><div class=rotation-pair-head><span>CHANGEMENT ${i+1}</span><button class=rotation-single data-a="r1:${i}">Valider ✓</button></div>${line(r,i,'out')}${line(r,i,'inn')}</article>`).join('')}</div>${n?'<div class="mu sm rotation-hint">Touchez un prénom pour le modifier.</div>':'<div class=mu>Aucun échange utile à cette échéance.</div>'}<div class=row><button class="btn ok" data-a=rall ${n?'':'disabled'}>Effectuer ${n===1?'le changement':n?'les '+n+' changements':'les changements'}</button><button class="btn wa" data-a=rpost>Reporter</button></div></section>`;
 }
 function refreshRotation(now) {
   syncPreview(now);

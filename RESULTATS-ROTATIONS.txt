@@ -15,3 +15,5 @@ outdoor 10 interval 330 s; spread 30 s; live 8 ; pauses 1 ; substitutions 16
 outdoor 11 interval 300 s; spread 0 s; live 8 ; pauses 1 ; substitutions 21
 outdoor 12 interval 270 s; spread 30 s; live 10 ; pauses 1 ; substitutions 35
 2118 assertions réussies
+
+V3.3.4 : 7 assertions ciblées édition réussies. Chromium : navigation locale bloquée par politique administrateur, test visuel non exécuté.

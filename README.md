@@ -34,3 +34,6 @@ Indoor : rotations groupées et décalées, 1/2/3 selon le banc, 2+2 avec quatre
 
 ### V3.3.3
 Logo U11G2 sur l’accueil, intégré au cache hors ligne et à la version autonome. Moteur inchangé.
+
+### V3.3.4
+Cartes verticales, choix direct des entrantes/sortantes, permutation des choix déjà proposés sans doublon, validation individuelle ou collective. Le rythme et le moteur restent inchangés.
