@@ -41,7 +41,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && M 
 // ---- vues ----
 function home() {
   const f = k => { const c = formats[k]; return `<button class="card fmt" data-a=fmt data-v=${k}><b>${k === 'outdoor' ? 'OUTDOOR' : 'INDOOR'}</b><span>${c.slots} joueuses (gardienne incluse) · ${c.periods} × ${c.periodMin} min · pause ${(c.breaks || [c.breakMin]).join(" / ")} min · rotation intelligente</span></button>`; };
-  return `<h1>Wellington U11G2</h1><div class=mu>Match Manager · V3.3.2</div>
+  return `<header class="team-home"><img class="team-logo" src="team-logo.webp" alt="Blason Wellington U11G2" width="88" height="88"><div><h1>Wellington U11G2</h1><div class=mu>Match Manager · V3.3.3</div></div></header>
   ${V.update ? `<div class=alert>Mise à jour disponible. <button class="btn ok" data-a=doupdate>Mettre à jour</button></div>` : ''}
   ${M ? `<div class=card><b>Match en cours</b> · ${esc(M.cfg.label)} · ${fmt(E.el(M, Date.now()))}<button class="btn pri w" data-a=resume>▶ Reprendre le match</button></div>` : ''}
   ${f('outdoor')}${f('indoor')}<div class=row><button class=btn data-a=settings>Paramètres</button></div>`;

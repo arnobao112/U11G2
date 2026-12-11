@@ -31,3 +31,6 @@ Choisir Indoor/Outdoor, décocher les absentes, choisir la gardienne puis le nom
 ## V3.3.2
 
 Indoor : rotations groupées et décalées, 1/2/3 selon le banc, 2+2 avec quatre remplaçantes, alternance 2+3 avec cinq, groupes de trois au-delà. Aux pauses, les échanges utiles peuvent être plus nombreux. Outdoor inchangé. Le timing est l'intervalle entre deux groupes, non le temps de présence individuel. Les groupes sont recalculés en fonction des temps de jeu, sans cohortes fixes. Le cache PWA est renouvelé et la version autonome est incluse.
+
+### V3.3.3
+Logo U11G2 sur l’accueil, intégré au cache hors ligne et à la version autonome. Moteur inchangé.
