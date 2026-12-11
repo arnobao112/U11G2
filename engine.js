@@ -121,7 +121,7 @@
   E.propose = (s, now) => { const R = E.rep(s, now), rem = E.total(s) - R.t, ps=toPs(R); if (!R.gk || rem < 3e4) return []; return choose(ps, s.cfg.slots - 1, rem, groupAt(s,ps,s.nextDue,s.cfg.rotMin*60000)); };
   // Prévision sans mutation, calculée au temps projeté de rotation.
   E.preview = (s, now) => { const actual=E.rep(s,now);if(!actual.gk)return [];if(actual.fieldCount<s.cfg.slots&&E.hasBench(s,now))return choose(toPs(actual),s.cfg.slots-1,E.total(s)-actual.t).filter(p=>!p.out); const t = Math.min(E.total(s), Math.max(E.el(s, now), s.nextDue)), R = replay(s, t), rem = E.total(s) - t, ps=toPs(R); return rem < 3e4 ? [] : choose(ps, s.cfg.slots - 1, rem, groupAt(s,ps,s.nextDue,s.cfg.rotMin*60000)); };
-  E.due = (s, now) => s.phase !== 'done' && E.el(s, now) >= s.nextDue && E.total(s) - E.el(s, now) >= 3e4 && E.hasBench(s, now);
+  E.due = (s, now) => s.phase !== 'done' && E.el(s, now) >= s.nextDue && E.hasBench(s, now);
 
   E.schedule = (s, interval = s.cfg.rotMin * 60000) => {
     interval=Math.max(60000,Math.round(interval)); const result = []; let base = 0;

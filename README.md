@@ -37,3 +37,6 @@ Logo U11G2 sur l’accueil, intégré au cache hors ligne et à la version auton
 
 ### V3.3.4
 Cartes verticales, choix direct des entrantes/sortantes, permutation des choix déjà proposés sans doublon, validation individuelle ou collective. Le rythme et le moteur restent inchangés.
+
+### V3.3.5
+Statut coloré sans modification de l’anneau. Rotation échue affichée en retard (+mm:ss), proposition conservée entre périodes et après report, validation explicite uniquement, conservation temporaire de la proposition dans le match actif. Tests : `node tests-rotations.js` et `node tests-validation.js`.

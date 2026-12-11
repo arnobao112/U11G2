@@ -29,7 +29,7 @@ const dn = id => (M && M.names && M.names[id] && M.names[id].s) || (players.find
 const fn = id => (M && M.names && M.names[id] && M.names[id].f) || '?';
 const fmt = ms => { ms = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(ms / 60)).padStart(2, '0') + ':' + String(ms % 60).padStart(2, '0'); };
 const sgn = ms => (ms < -500 ? '−' : '+') + fmt(Math.abs(ms));
-const save = () => { if (M) LS.set('wmm3.cur', M); }, store = () => { LS.set('wmm3.players', players.filter(p => !p.temporary)); LS.set('wmm2.formats', formats); };
+const save = () => { if (M) { if(V.previewKey===previewKey() && Array.isArray(V.prop)) M.pendingRotation={key:V.previewKey,pairs:V.prop}; else if(!V.recovering && V.screen==='match' && M.pendingRotation?.key!==previewKey()) delete M.pendingRotation; LS.set('wmm3.cur', M); } }, store = () => { LS.set('wmm3.players', players.filter(p => !p.temporary)); LS.set('wmm2.formats', formats); };
 if(M) save();
 // ---- alertes ----
 let AC; function initAudio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
@@ -41,7 +41,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && M 
 // ---- vues ----
 function home() {
   const f = k => { const c = formats[k]; return `<button class="card fmt" data-a=fmt data-v=${k}><b>${k === 'outdoor' ? 'OUTDOOR' : 'INDOOR'}</b><span>${c.slots} joueuses (gardienne incluse) · ${c.periods} × ${c.periodMin} min · pause ${(c.breaks || [c.breakMin]).join(" / ")} min · rotation intelligente</span></button>`; };
-  return `<header class="team-home"><img class="team-logo" src="team-logo.webp" alt="Blason Wellington U11G2" width="88" height="88"><div><h1>Wellington U11G2</h1><div class=mu>Match Manager · V3.3.4</div></div></header>
+  return `<header class="team-home"><img class="team-logo" src="team-logo.webp" alt="Blason Wellington U11G2" width="88" height="88"><div><h1>Wellington U11G2</h1><div class=mu>Match Manager · V3.3.5</div></div></header>
   ${V.update ? `<div class=alert>Mise à jour disponible. <button class="btn ok" data-a=doupdate>Mettre à jour</button></div>` : ''}
   ${M ? `<div class=card><b>Match en cours</b> · ${esc(M.cfg.label)} · ${fmt(E.el(M, Date.now()))}<button class="btn pri w" data-a=resume>▶ Reprendre le match</button></div>` : ''}
   ${f('outdoor')}${f('indoor')}<div class=row><button class=btn data-a=settings>Paramètres</button></div>`;
@@ -137,9 +137,11 @@ function upd() {
   const R = E.rep(M, now), sm = E.summary(M, now), tg = E.targets(M, now), bench = E.hasBench(M, now), rem = E.total(M) - t;
   set('breakleft', fmt(E.breakLeft(M, now)));
   set('left', fmt(M.phase==='break'?E.breakLeft(M,now):pm-pt)); set('per', `Période ${pi + 1}/${M.cfg.periods}`); set('tot', fmt(t) + ' / ' + fmt(E.total(M)));
-  set('next', !bench ? 'Aucune rotation nécessaire' : M.nextDue>=E.total(M) ? '—' : M.phase!=='break' && M.nextDue === (M.ends[M.period-1]||0)+pm ? 'À la pause' : fmt(Math.max(0, M.nextDue - t)));
-  const nx = document.querySelector('[data-k=next]'); if (nx) nx.style.fontSize = bench ? '' : '15px';
-  set('phase', { ready: 'Prêt', play: '● En jeu', paused: '⏸ Pause', break: '☕ Pause (temps non compté)', done: 'Terminé' }[M.phase] || '');
+  set('next', !bench ? 'Aucune rotation nécessaire' : M.nextDue>=E.total(M) ? '—' : t>M.nextDue ? '+'+fmt(t-M.nextDue) : M.phase!=='break' && t<M.nextDue && M.nextDue === (M.ends[M.period-1]||0)+pm ? 'À la pause' : fmt(Math.max(0, M.nextDue - t)));
+  const nx = document.querySelector('[data-k=next]'); if (nx) { nx.style.fontSize = bench ? '' : '15px'; nx.classList.toggle('rotation-overdue',bench && M.nextDue<E.total(M) && t>=M.nextDue); }
+  const phase = M.phase==='break' ? (E.breakLeft(M,now)===0?'resume':M.period===Math.ceil(M.cfg.periods/2)?'half':'break') : M.phase;
+  set('phase', {ready:'Prêt',play:'● En jeu',paused:'Ⅱ En pause',break:'◷ Interquart',half:'◷ Mi-temps',resume:'▶ Prêt à reprendre',done:'Terminé'}[phase]||'');
+  const badge=document.querySelector('[data-k=phase]'); if(badge)badge.dataset.status=phase;
   set('runbtn', M.running ? '⏸ Pause' : M.phase === 'ready' ? '▶ Démarrer' : M.phase === 'break' ? `▶ Période ${pi + 1}` : '▶ Reprendre'); set('spread', fmt(sm.spread));
   const r = document.querySelector('[data-k=ring]'); if (r) r.style.strokeDashoffset = 440 * (M.phase==='break'?1-E.breakLeft(M,now)/Math.max(1,M.breakDuration):Math.min(1,Math.max(0,pt/pm)));
   const dm = {}; sm.rows.forEach(x => { dm[x.id] = x.diff; });
@@ -157,7 +159,7 @@ function doEvent(k, x, y) { const now = Date.now(), t = V.ago ? Math.max(0, E.el
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-a]'); if (!el) return; const [a, ...r] = el.dataset.a.split(':'), v = el.dataset.v, id = r[0], now = Date.now(), c = formats[V.fmt];
   try { LS.get('wmm3.alerts',true)&&navigator.vibrate && navigator.vibrate(8); } catch (e) {}
-  if(M&&V.screen==='match'&&M.running){const state=E.tick(M,now);if(state==='end'){finish();render();return;}if(state==='periodEnd'){save();V.prop=null;V.previewKey=null;render();return;}}
+  if(M&&V.screen==='match'&&M.running){const state=E.tick(M,now);if(state==='end'){finish();render();return;}if(state==='periodEnd'){save();render();return;}}
   if (pwaActivating && !M && V.screen==='home' && a==='fmt') { toast('Mise à jour en cours…'); return; }
   const A = {
     home: () => { if(V.screen!=='settings'&&V.screen!=='home'&&M){save();}  V.rec = null; V.prop = null; if(!M)players = players.filter(p=>!p.temporary); unwake(); V.screen = 'home'; }, settings: () => { V.screen = 'settings'; }, close: closeAll,
@@ -173,7 +175,7 @@ document.addEventListener('click', ev => {
     clockfix: () => { const x = prompt('Temps de match écoulé (mm:ss ou minutes) :', fmt(E.el(M, now))); if (x == null) return 1; const m = x.split(':'), ms = m.length > 1 ? (+m[0] * 60 + +m[1]) * 1000 : +m[0] * 6e4;
       if (!isFinite(ms) || ms < 0) { toast('Valeur invalide'); return; } if(E.setClock(M,now,ms)===null){toast('Correction incompatible avec le journal existant.');return 1;} V.recovering = false; closeAll(); save(); },
     run: () => { initAudio(); if (M.running) E.pause(M, now); else E.start(M, now); wake(); save(); },       // toujours possible, même avec une rotation proposée
-    whistle: () => { const x = E.endPeriodNow(M, now); closeAll(); V.prop = null; if (x === 'end') return finishNow(); save(); },
+    whistle: () => { const x = E.endPeriodNow(M, now); closeAll(); if (x === 'end') return finishNow(); save(); },
     pl: () => { V.sheet = { t: 'pl', id }; }, manual: () => { V.sheet = { t: 'manual', out: null }; }, mo: () => { V.sheet = { t: 'manual', out: id }; }, menu: () => { V.sheet = { t: 'menu' }; },
     gkmenu: () => { V.sheet = { t: 'gk' }; }, gkinj: () => { V.sheet = { t: 'gk', inj: true }; }, ago: () => { V.ago = Math.max(0, Math.min(60, V.ago + +v)); },
     do: () => { doEvent(r[0], r[1], r[2]); }, late: () => { const p = players.find(x => x.id === id), sn = M.allNames || shortNames(players); if (E.addLate(M, now, { id, name: fullName(p) }, V.ago ? Math.max(0, E.el(M, now) - V.ago * 6e4) : undefined)) { M.names[id] = { s: sn[id], f: fullName(p) }; afterEdit(true); } },
@@ -181,9 +183,9 @@ document.addEventListener('click', ev => {
     alerts:()=>{LS.set('wmm3.alerts',!LS.get('wmm3.alerts',true));},
     testSound: () => { initAudio(); beep(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} toast(AC ? '🔊 Son lancé (si rien : volume / mode silencieux).' : 'Audio non disponible sur ce navigateur — les alertes visuelles restent actives.'); setTimeout(() => { const t = $('#toast'); t && t.remove(); }, 3000); },
     endask: () => { V.sheet = { t: 'end' }; }, endok: () => finishNow(),
-    r1: () => { if (!M || M.phase === 'done' || V.recovering || !V.prop?.length) return; const i = +id, p = V.prop[i]; if (!p || !E.apply(M, now, p)) toast('Ce changement n\'est plus valable : ignoré.'); V.prop.splice(i,1); if(V.prop.length){V.previewKey=M.seq+':'+M.events.length+':'+M.nextDue+':'+M.period;save();}else finalizeProp(now); },    // revalidé à l'instant du clic
-    rall: () => { if (!M || M.phase === 'done' || V.recovering || !V.prop?.length) return; if(!E.applyBatch(M,now,V.prop)){toast('Changements devenus impossibles : aucun changement enregistré.');} V.prop=[];finalizeProp(now); },
-    rpost: () => { M.nextDue = Math.min(E.total(M),(M.ends[M.period-1]||0)+M.cfg.periodMin*60000,E.el(M, now) + 6e4); V.prop = null; save(); },
+    r1: () => { if (!M || M.phase === 'done' || V.recovering || !V.prop?.length) return; const i = +id, p = V.prop[i]; if (!p || !E.apply(M, now, p)) { toast('Ce changement n\'est plus valable : ignoré.'); return; } V.prop.splice(i,1); if(V.prop.length){V.previewKey=previewKey();save();}else finalizeProp(now); },    // revalidé à l'instant du clic
+    rall: () => { if (!M || M.phase === 'done' || V.recovering || !V.prop?.length) return; if(!E.applyBatch(M,now,V.prop)){toast('Changements devenus impossibles : aucun changement enregistré.');return;} V.prop=[];finalizeProp(now); },
+    rpost: () => { M.nextDue = Math.min(E.total(M),(M.ends[M.period-1]||0)+M.cfg.periodMin*60000,E.el(M, now) + 6e4); V.previewKey=previewKey(); save(); },
     redit: () => { const i=+id, side=r[1]; if(!M||!V.prop?.[i]||!['out','inn'].includes(side)||!V.prop[i][side])return; V.sheet={t:'rotationPick',i,side,key:V.previewKey}; },
     rpick: () => { const S=V.sheet; if(!M||S?.t!=='rotationPick')return; syncPreview(now); if(S.key===V.previewKey) editRotation(E.rep(M,now),S.i,S.side,decodeURIComponent(id)); closeAll(); },
     ren: () => { const p = players.find(x => x.id === id), n = prompt('Prénom ; Nom', p.first + ';' + p.last); if (n) { const [f, ...l] = n.split(';'); p.first = f.trim(); p.last = l.join(';').trim(); store(); } },
@@ -209,10 +211,11 @@ function addPlayer() {
   if (M) { M.names[id] = {s:name,f:name}; afterEdit(true); }
   else { autoStart(); closeAll(); }
 }
+function previewKey() { return M.seq+':'+M.events.length+':'+M.nextDue; }
 function syncPreview(now) {
   if (V.recovering) return;
-  const key = M.seq + ':' + M.events.length + ':' + M.nextDue + ':' + M.period;
-  if (key !== V.previewKey) { V.prop = E.preview(M,now); V.previewKey = key; }
+  const key = previewKey();
+  if (key !== V.previewKey) { V.prop = M.pendingRotation?.key===key ? M.pendingRotation.pairs.map(p=>({...p})) : E.preview(M,now); V.previewKey = key; }
   // Revalider les paires restantes après une validation partielle.
   const R = E.rep(M,now);
   V.prop = (V.prop || []).filter(r => R.P[r.inn]?.pos === 'bench' && (!r.out || (R.P[r.out]?.pos === 'field' && r.out !== R.gk)));
@@ -225,13 +228,13 @@ function editRotation(R,i,side,x) {
   if(!rotationChoices(R,i,side).includes(x))return false;
   const old=V.prop[i][side], other=V.prop.findIndex((p,j)=>j!==i&&p[side]===x);
   if(other>=0)V.prop[other]={...V.prop[other],[side]:old};
-  V.prop[i]={...V.prop[i],[side]:x};return true;
+  V.prop[i]={...V.prop[i],[side]:x};save();return true;
 }
 function rotationHtml() {
   if (!M || V.recovering || !E.hasBench(M,Date.now()) || M.nextDue>=E.total(M)) return '';
-  const due=E.due(M,Date.now()), warn=M.running&&M.nextDue-E.el(M,Date.now())<=30000, n=V.prop?.length||0;
+  const due=E.el(M,Date.now())>=M.nextDue, warn=M.running&&M.nextDue-E.el(M,Date.now())<=30000, n=V.prop?.length||0;
   const line=(r,i,side)=>`<button class="rotation-person ${side==='out'?'leaving':'entering'}" data-a="redit:${i}:${side}" ${!r[side]?'disabled':''}><span class=rotation-icon aria-hidden=true>${side==='out'?'↓':'↑'}</span><span class=rotation-name><small>${side==='out'?'SORT DU TERRAIN':'ENTRE SUR LE TERRAIN'}</small><strong>${r[side]?esc(dn(r[side])):'Place libre'}</strong></span>${r[side]?'<span class=rotation-chevron aria-hidden=true>⌄</span>':''}</button>`;
-  return `<section class=rot style="animation:${due||warn?'':'none'}"><b>${due?'🔔 ROTATION CONSEILLÉE':warn?'🔔 PRÉPAREZ LE CHANGEMENT':'PROCHAINE ROTATION'}</b><div class="mu sm">${due?'Validez les changements effectués':'Validez quand les joueuses sont prêtes'}</div><div class=rotation-list>${(V.prop||[]).map((r,i)=>`<article class=rotation-pair><div class=rotation-pair-head><span>CHANGEMENT ${i+1}</span><button class=rotation-single data-a="r1:${i}">Valider ✓</button></div>${line(r,i,'out')}${line(r,i,'inn')}</article>`).join('')}</div>${n?'<div class="mu sm rotation-hint">Touchez un prénom pour le modifier.</div>':'<div class=mu>Aucun échange utile à cette échéance.</div>'}<div class=row><button class="btn ok" data-a=rall ${n?'':'disabled'}>Effectuer ${n===1?'le changement':n?'les '+n+' changements':'les changements'}</button><button class="btn wa" data-a=rpost>Reporter</button></div></section>`;
+  return `<section class=rot style="animation:${due||warn?'':'none'}"><b>${due?'🔔 ROTATION À VALIDER':warn?'🔔 PRÉPAREZ LE CHANGEMENT':'PROCHAINE ROTATION'}</b><div class="mu sm">${due?'En attente de validation · aucune substitution automatique':'Validez quand les joueuses sont prêtes'}</div><div class=rotation-list>${(V.prop||[]).map((r,i)=>`<article class=rotation-pair><div class=rotation-pair-head><span>CHANGEMENT ${i+1}</span><button class=rotation-single data-a="r1:${i}">Valider ✓</button></div>${line(r,i,'out')}${line(r,i,'inn')}</article>`).join('')}</div>${n?'<div class="mu sm rotation-hint">Touchez un prénom pour le modifier.</div>':'<div class=mu>Aucun échange utile à cette échéance.</div>'}<div class=row><button class="btn ok" data-a=rall ${n?'':'disabled'}>Effectuer ${n===1?'le changement':n?'les '+n+' changements':'les changements'}</button><button class="btn wa" data-a=rpost>Reporter</button></div></section>`;
 }
 function refreshRotation(now) {
   syncPreview(now);
@@ -247,7 +250,7 @@ let lastSave = 0;
 setInterval(() => {
   if (!M || V.screen !== 'match' || V.recovering) return;              // rien d'automatique tant que le coach n'a pas confirmé la récupération
   const now = Date.now(), r = E.tick(M, now);
-  if(M.phase==='break'&&E.breakLeft(M,now)===0&&V.breakAlert!==M.period){V.breakAlert=M.period;alertUser();} if (r) { alertUser(); V.prop = null; if (r === 'end') { finish(); return render(); } save(); render(); }
+  if(M.phase==='break'&&E.breakLeft(M,now)===0&&V.breakAlert!==M.period){V.breakAlert=M.period;alertUser();} if (r) { alertUser(); if (r === 'end') { finish(); return render(); } save(); render(); }
   refreshRotation(now);
   upd(); if (now - lastSave > 3000) { lastSave = now; save(); }
 }, 250);
